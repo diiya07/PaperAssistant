@@ -1,6 +1,5 @@
 """Sign-in gate for a deployed server. With AUTH_MODE=off (the default) it does nothing at all."""
 from typing import Optional
-
 import streamlit as st
 
 from core.auth import AuthConfigError, Identity, auth_mode, history_enabled, resolve_identity
