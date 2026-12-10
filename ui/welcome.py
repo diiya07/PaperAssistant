@@ -1,6 +1,6 @@
 """Welcome-screen pieces as static HTML strings (no Streamlit import, no user or paper text).
 
-Only numbers from core.config.LIMITS / core.citations.STYLES are interpolated. Rendering goes through
+Only numbers from core.config.LIMITS are interpolated. Rendering goes through
 ui.components.static_html, the single audited place that may use unsafe_allow_html.
 """
 from core.config import LIMITS
@@ -24,7 +24,7 @@ def hero_intro() -> str:
         '<span class="pa-eyebrow">Research Workspace</span>'
         '<h1>Read less.<br><em>Understand more.</em></h1>'
         '<p>Drop in your research papers and get instant summaries, side-by-side comparisons, '
-        'ready-to-use citations and answers to your questions, all in one calm workspace.</p>'
+        'research insights and answers to your questions, all in one calm workspace.</p>'
         '</div>'
     )
 
@@ -53,10 +53,9 @@ def feature_grid() -> str:
     feats = (
         ("\U0001F4DD", "Smart Summaries", "Summaries of 100, 250, 500 or custom length, plus per-section digests and key information."),
         ("\u2696\ufe0f", "Cross-Paper Comparison", "A readable side-by-side view of methods, datasets, findings, and reported metrics."),
-        ("\U0001F50D", "Research Insights", "Explore reading ease, keyword frequency, section coverage, and reference patterns."),
+        ("\U0001F50D", "Research Insights", "Explore study methods, key findings, limitations, future work, and section coverage."),
         ("\U0001F9E9", "Gaps &amp; Contributions", "Spot stated limitations, future work, and the contributions the authors claim."),
-        ("\U0001F4DA", "Citations &amp; Reports",
-         "Citations in APA, MLA, IEEE, Harvard, Chicago, BibTeX and RIS, plus PDF and Word reports, and Excel for comparisons."),
+        ("\U0001F4C4", "PDF Reports", "Download summaries, research insights, and paper reports as PDFs."),
         ("\U0001F4D3", "Gemini Q&amp;A", "Ask questions over paper excerpts when Gemini is configured."),
     )
     cards = "".join(f'<div class="pa-feature"><div class="pa-ico">{i}</div><h4>{t}</h4><p>{b}</p></div>' for i, t, b in feats)

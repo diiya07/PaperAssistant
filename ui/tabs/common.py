@@ -9,7 +9,10 @@ from core.feedback import FeedbackLog
 def download(label: str, build, file_name: str, mime: str, key: str, log) -> None:
     """Build an export lazily; never show internals if it fails."""
     try:
-        st.download_button(label, data=build(), file_name=file_name, mime=mime, key=key, use_container_width=True)
+        # The application intentionally exposes PDF exports only.
+        if mime != "application/pdf" or not file_name.lower().endswith(".pdf"):
+            return
+        st.download_button(label, data=build(), file_name=file_name, mime="application/pdf", key=key, use_container_width=True)
     except Exception as exc:
         log.error("export failed: %s", type(exc).__name__)
         st.error("This file could not be created.")

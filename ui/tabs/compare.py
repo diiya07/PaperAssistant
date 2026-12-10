@@ -4,9 +4,7 @@ import streamlit as st
 from core.compare import compare_papers
 from core.config import LIMITS
 from core.export import build_comparison_report, build_matrix_pdf
-from core.export_xlsx import build_comparison_xlsx
-from core.export_docx import build_comparison_docx
-from core.lit_matrix import build_matrix, matrix_to_xlsx
+from core.lit_matrix import build_matrix
 from core.security import safe_label
 from ui.components import info_card
 from ui.tabs.common import download
@@ -32,7 +30,7 @@ def render(ctx: TabContext) -> None:
             return
         comparison = compare_papers([analyses[k] for k in chosen])
         table = build_matrix([analyses[k] for k in chosen])
-        e1, e2, e3 = st.columns(3, vertical_alignment="center")
+        e1, = st.columns(1, vertical_alignment="center")
         with e1:
             def _full_pdf() -> bytes:
                 import inspect
@@ -42,26 +40,16 @@ def render(ctx: TabContext) -> None:
             with st.container(key="comparison-paper-download"):
                 download("Full comparison (PDF)", _full_pdf,
                          "paper_comparison.pdf", "application/pdf", "dl_compare_pdf", ctx.log)
-        with e2:
-            download("Comparison (Word)", lambda: build_comparison_docx(comparison),
-                     "paper_comparison.docx",
-                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                     "dl_compare_docx", ctx.log)
-        with e3:
-            download("Comparison (Excel)", lambda: build_comparison_xlsx(comparison),
-                     "paper_comparison.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                     "dl_compare_xlsx", ctx.log)
+
 
     with st.container(border=True):
         st.markdown("##### Paper comparison table")
         st.caption("Papers × study attributes", help="Rows are papers and columns are study attributes. Scan across methods, datasets, findings and limitations. Details may be missing when the paper does not state them clearly.")
         st.dataframe([dict(zip(table.columns, r)) for r in table.rows], hide_index=True, use_container_width=True)
-        m0, m1, _ = st.columns([1.3, 1.3, 1.4], vertical_alignment="center")
+        m0, = st.columns(1, vertical_alignment="center")
         with m0:
             download("Comparison table (PDF)", lambda: build_matrix_pdf(table), "paper_comparison_table.pdf", "application/pdf",
                      "dl_comparison_table_pdf", ctx.log)
-        with m1:
-            download("Comparison table (Excel)", lambda: matrix_to_xlsx(table), "paper_comparison_table.xlsx",
-                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "dl_comparison_table_xlsx", ctx.log)
+
 
     render_comparison(comparison)
