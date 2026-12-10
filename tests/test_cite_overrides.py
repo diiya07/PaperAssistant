@@ -3,7 +3,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from datetime import date
 
-from core.cite import MAX_AUTHORS, apa, bibtex, parse_authors, parse_year, with_overrides
+from core.citations import MAX_AUTHORS, apa, bibtex, parse_authors, parse_year, with_overrides
 from core.export import build_paper_markdown
 from core.key_info import KeyInfo
 from core.pipeline import analyze_document

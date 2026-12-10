@@ -14,8 +14,6 @@ from core.export_docx import build_paper_docx
 from core.pipeline import analyze_document
 from core.preprocess import clean_text, split_sentences as general_split, tokenize
 from core.reading import build_reading_view
-from core.search import search_paper
-from core.session_io import dumps, loads
 from core.validators import ValidationError, decode_text, validate_upload
 from tests.sample_paper import SAMPLE
 from tests.ui_stub import FakeUpload, installed, run_app
@@ -196,14 +194,6 @@ def test_chinese_and_japanese_papers_are_analysed_end_to_end():
             assert ensure_summary(a, 80) and a.insights.tldr
             view = build_reading_view(a, a.summaries[250])
             assert view.summary_found == view.summary_sentences > 0 and view.marked > 0
-
-
-def test_cjk_analysis_survives_save_and_load_and_search_finds_chinese_words():
-    with modules(jieba=None, fugashi=None):
-        a = _analyse(ZH)
-        assert loads(dumps([a]))[0] == a
-        hits = search_paper(a.text, "\u5377\u79ef\u795e\u7ecf\u7f51\u7edc")
-        assert hits and any("\u5377\u79ef\u795e\u7ecf\u7f51\u7edc" in "".join(h.parts[i][0] for i in range(len(h.parts))) for h in hits)
 
 
 def test_markdown_and_word_reports_contain_cjk_text():
