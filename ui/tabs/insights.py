@@ -1,105 +1,109 @@
-"""Insights tab: readability, top keywords, references count, and citation builder."""
+"""Research-focused insights: study profile, findings, limitations and paper structure."""
 import streamlit as st
 
-from core.bibliography import BibItem, build_bibliography
-from core.citations import STYLES, format_citation, parse_year
-from core.export import build_text_pdf
-from core.export_docx import build_text_docx
-from core.security import badge_md, escape_markdown, safe_filename
-from ui.components import pick_paper_prompt
+from core.export import build_selected_pdf
+from core.security import safe_filename
+from ui.components import bullets, labeled, pick_paper_prompt
 from ui.tabs.common import download
-from ui.tabs.context import TabContext, cited_info
-
-_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+from ui.tabs.context import TabContext
 
 
-def _readability_band(ins) -> str:
-    if ins.reading_label.startswith("Not available") or ins.reading_label.startswith("Too short"):
-        return "n/a"
-    if ins.reading_ease >= 60:
-        return "Easy"
-    if ins.reading_ease >= 40:
-        return "Moderate"
-    if ins.reading_ease >= 20:
-        return "Difficult"
-    return "Very difficult"
+def _show_list(title: str, items: list[str], empty: str) -> None:
+    st.markdown(f"#### {title}")
+    if items:
+        bullets(items)
+    else:
+        st.caption(empty)
 
 
 def render(ctx: TabContext) -> None:
     if ctx.show_all and len(ctx.analyses) > 1:
-        pick_paper_prompt(ctx.analyses, "insights", "\U0001F4CA", "Choose a paper to see its insights",
-                          "Readability, key terms and the citation builder work on one paper at a time. You are viewing all papers right now.")
+        pick_paper_prompt(
+            ctx.analyses, "insights", "📊", "Choose a paper to see its insights",
+            "Study profile, findings, limitations and paper structure are shown one paper at a time.",
+        )
         return
 
-    a, ki, ins = ctx.a, ctx.a.key_info, ctx.a.insights
-    band = _readability_band(ins)
-    readability_val = "n/a" if ins.reading_label.startswith("Not available") else f"{ins.reading_ease:.0f} / 100"
+    a, ki = ctx.a, ctx.a.key_info
+    gaps = a.gaps
+    insights = a.insights
 
     with st.container(key="insights-page"):
-        st.markdown("### Paper insights")
-        st.caption("Uploaded file: " + escape_markdown(a.name))
-        st.caption("Length · readability · references", help="A quick, structured view of this paper’s length, readability and references.")
-        i2, i3, i4 = st.columns(3, gap="medium")
-        i2.metric("Words", f"{a.word_count:,}")
-        i3.metric("Readability", readability_val, delta=band, delta_color="off")
-        i4.metric("References found", a.references.count if a.references else 0)
+        st.markdown("### Research insights")
+        st.caption("A research-focused overview of the selected paper")
 
-        left, right = st.columns([1, 1], gap="large")
-        with left:
-            with st.container(border=True, key="insights-readability"):
-                st.markdown("#### Readability")
-                st.markdown(escape_markdown(ins.reading_label))
-                if not ins.reading_label.startswith("Not available") and a.word_count >= 30:
-                    st.progress(max(0.0, min(1.0, ins.reading_ease / 100.0)))
-                st.caption(escape_markdown(f"Flesch reading ease · {band}"))
-                st.caption("Higher = easier to read", help="Higher scores usually indicate shorter sentences and more familiar wording.")
-        with right:
-            with st.container(border=True, key="insights-keywords"):
-                st.markdown("#### Key terms")
-                if ins.keywords:
-                    st.markdown(badge_md([f"{k} ({c})" for k, c in ins.keywords], color="blue"))
-                else:
-                    st.caption("No repeated key terms were found.")
+        # At-a-glance metrics
+        m1, m2, m3 = st.columns(3, gap="medium")
+        m1.metric("Word count", f"{a.word_count:,}")
+        m2.metric("Estimated reading time", f"{insights.reading_minutes} min")
+        m3.metric("Sections detected", len(insights.section_words or {}))
 
-        st.markdown("### Citation")
-        st.caption("Edit details, then copy or download", help="Edit the paper details and copy or download a formatted citation.")
-        with st.container(border=True, key="insights-citation"):
-            st.text_input("Title", value=ki.title or "", max_chars=200, key=f"cite_title_{a.sha256}")
-            ca, cy = st.columns([3, 1], vertical_alignment="bottom")
-            with ca:
-                st.text_input("Authors (separate with semicolons or commas)", value=", ".join(ki.authors), max_chars=600,
-                              key=f"cite_authors_{a.sha256}")
-            with cy:
-                year_text = st.text_input("Year (four digits)", value=str(ki.year) if ki.year else "", max_chars=4,
-                                          key=f"cite_year_{a.sha256}")
-            if year_text.strip() and parse_year(year_text) is None:
-                st.caption("Unrecognised year — showing n.d.")
-            st.selectbox("Citation style", STYLES, key="cite_style")
-            text = format_citation(ctx.cited_ki, a.name, ctx.citation_style, ctx.cited_extra)
-            st.code(text, language="bibtex" if ctx.citation_style == "BibTeX" else None)
-            if len(ctx.analyses) > 1:
-                dl0, dl1, dl2, dl3 = st.columns([1, 1, 1.35, 1.35], vertical_alignment="center")
+        # Study profile
+        with st.container(border=True, key="insights-study-profile"):
+            st.markdown("#### Study profile")
+            c1, c2 = st.columns(2, gap="large")
+            with c1:
+                labeled("Study type", ki.study_type or "Not identified")
+                labeled("Sample / participants", ki.sample or "Not reported")
+                labeled("Research problem", ki.problem or "Not clearly identified")
+            with c2:
+                labeled("Methods / models", ", ".join(ki.models) or "Not identified")
+                labeled("Datasets", ", ".join(ki.datasets) or "Not reported")
+                labeled("Evaluation metrics", ", ".join(ki.metrics) or "Not reported")
+
+        # Findings and implications
+        left, right = st.columns(2, gap="large")
+        with left, st.container(border=True, key="insights-findings"):
+            _show_list("Key findings", ki.findings, "No explicit findings were extracted from this paper.")
+        with right, st.container(border=True, key="insights-implications"):
+            _show_list("Future research directions", gaps.future_work,
+                       "The paper does not clearly state future research directions.")
+
+        # Limitations and research gaps
+        with st.container(border=True, key="insights-limitations"):
+            st.markdown("#### Limitations and areas to investigate")
+            if gaps.limitations:
+                st.markdown("**Limitations reported in the paper**")
+                bullets(gaps.limitations)
             else:
-                dl0, dl1, _ = st.columns([1, 1, 2], vertical_alignment="center")
-                dl2 = dl3 = None
-            with dl0:
-                download("Citation (PDF)", lambda: build_text_pdf("Citation", [text]),
-                         f"{safe_filename(a.name)}_citation.pdf", "application/pdf", f"dl_cite_pdf_{a.sha256}", ctx.log)
-            with dl1:
-                download("Citation (Word)", lambda: build_text_docx("Citation", [text]),
-                         f"{safe_filename(a.name)}_citation.docx", _WORD, f"dl_cite_{a.sha256}", ctx.log)
-            if len(ctx.analyses) > 1 and dl2 is not None and dl3 is not None:
-                def bibliography() -> str:
-                    items = []
-                    for p in ctx.analyses.values():
-                        ki, extra = cited_info(p)
-                        items.append(BibItem(ki, p.name, extra))
-                    return build_bibliography(items, ctx.citation_style)
-                with dl2:
-                    download(f"Bibliography ({len(ctx.analyses)}) (PDF)",
-                             lambda: build_text_pdf("Bibliography", [bibliography()]),
-                             "bibliography.pdf", "application/pdf", "dl_bibliography_pdf", ctx.log)
-                with dl3:
-                    download(f"Bibliography ({len(ctx.analyses)}) (Word)",
-                             lambda: build_text_docx("Bibliography", [bibliography()]),
-                             "bibliography.docx", _WORD, "dl_bibliography", ctx.log)
+                st.caption("No explicit limitations were detected in the paper.")
+
+        # Paper structure
+        if insights.section_words:
+            with st.container(border=True, key="insights-structure"):
+                st.markdown("#### Paper structure")
+                st.caption("Approximate word distribution across detected sections")
+                st.bar_chart(insights.section_words, horizontal=True)
+
+        # Download a PDF containing the same research-focused insights shown above.
+        profile = [
+            f"Study type: {ki.study_type or 'Not identified'}",
+            f"Sample / participants: {ki.sample or 'Not reported'}",
+            f"Research problem: {ki.problem or 'Not clearly identified'}",
+            f"Methods / models: {', '.join(ki.models) or 'Not identified'}",
+            f"Datasets: {', '.join(ki.datasets) or 'Not reported'}",
+            f"Evaluation metrics: {', '.join(ki.metrics) or 'Not reported'}",
+        ]
+        sections = [
+            {"heading": "At a glance", "body": [
+                f"Word count: {a.word_count:,}",
+                f"Estimated reading time: {insights.reading_minutes} min",
+                f"Sections detected: {len(insights.section_words or {})}",
+            ]},
+            {"heading": "Study profile", "body": profile},
+            {"heading": "Key findings", "body": ki.findings or ["No explicit findings were extracted from this paper."]},
+            {"heading": "Future research directions", "body": gaps.future_work or ["The paper does not clearly state future research directions."]},
+        ]
+        limitations = [f"Reported limitation: {item}" for item in gaps.limitations]
+        sections.append({"heading": "Limitations and areas to investigate", "body": limitations or ["No explicit limitations were detected in the paper."]})
+        if insights.section_words:
+            sections.append({"heading": "Paper structure", "body": [
+                f"{name.replace('_', ' ').title()}: {count:,} words"
+                for name, count in insights.section_words.items()
+            ]})
+
+        download(
+            "Download insights (PDF)",
+            lambda: build_selected_pdf([{"title": f"Research insights — {ki.title or a.name}", "sections": sections}]),
+            f"{safe_filename(a.name)}_insights.pdf", "application/pdf", f"dl_insights_pdf_{a.sha256}", ctx.log,
+        )

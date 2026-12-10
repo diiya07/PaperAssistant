@@ -28,7 +28,7 @@ def hero() -> None:
     st.markdown(
         '<div class="pa-band">'
         '<div><span class="pa-eyebrow">Workspace</span><h2>Your papers, analyzed</h2>'
-        '<p>Summaries, comparison, citations, and Gemini Q&amp;A for everything you have loaded.</p></div>'
+        '<p>Summaries, comparison, research insights, and Gemini Q&amp;A for everything you have loaded.</p></div>'
         '<div class="pa-pills">'
         '<span class="pa-pill">PDF \u00b7 DOCX \u00b7 TXT</span>'
         '<span class="pa-pill">Gemini Q&amp;A</span>'

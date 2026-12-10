@@ -5,23 +5,20 @@ import streamlit as st
 
 from core.balanced import balanced_summary
 from core.brief import build_brief
-from core.citations import format_citation
 from core.compare import compare_papers
 from core.config import LIMITS
 from core.custom_summary import ensure_summary
 from core.export import build_selected_pdf
-from core.export_docx import build_selected_docx
 from core.lit_matrix import build_matrix
 from core.pipeline import PaperAnalysis
 from core.polish import tidy, tidy_sentence
 from core.preprocess import split_sentences
 from core.security import safe_filename
 from core.summary_card import build_card
-from ui.tabs.context import cited_info
 
 CONTENT_OPTIONS = (
     "Full summary", "Executive brief", "Key information", "Section summaries",
-    "Contributions", "Research gaps", "Insights and references", "Citation",
+    "Contributions", "Research gaps", "Research insights",
     "Q&A history", "Extracted paper text", "Paper comparison",
 )
 
@@ -60,20 +57,17 @@ def _render_dialog(analyses: dict, log) -> None:
 
     if "Paper comparison" in content and len(selected_keys) < 2:
         st.info("Choose at least two papers to include their comparison.")
-    fmt = st.radio("File format", ["Word (.docx)", "PDF"], horizontal=True, key="pack_format")
     st.caption("Only what you select", help="The file contains only the papers and content you select. It has no cover page, date, or extra footer.")
-    is_word = fmt.startswith("Word")
-    if st.button("Create Word file" if is_word else "Create PDF", type="primary", use_container_width=True,
+    if st.button("Create PDF", type="primary", use_container_width=True,
                  disabled=not selected_keys or not content):
         try:
             entries = _collect_entries(analyses, selected_keys, content, summary_len)
-            data = build_selected_docx(entries) if is_word else build_selected_pdf(entries)
+            data = build_selected_pdf(entries)
             stem = "selected_papers" if len(selected_keys) > 1 else f"{safe_filename(analyses[selected_keys[0]].name)}_selected"
             st.download_button(
-                "Download Word file" if is_word else "Download PDF", data=data,
-                file_name=f"{stem}.docx" if is_word else f"{stem}.pdf",
-                mime=("application/vnd.openxmlformats-officedocument.wordprocessingml.document" if is_word else "application/pdf"),
-                use_container_width=True, key="download_selected_docx" if is_word else "download_selected_pdf",
+                "Download PDF", data=data,
+                file_name=f"{stem}.pdf", mime="application/pdf",
+                use_container_width=True, key="download_selected_pdf",
             )
         except Exception as exc:
             log.error("selected export failed: %s", type(exc).__name__)
@@ -131,22 +125,23 @@ def _collect_entries(analyses: dict, selected_keys: list[str], content: list[str
         if "Research gaps" in content:
             gaps = [f"Limitations: {item}" for item in paper.gaps.limitations]
             gaps += [f"Future work: {item}" for item in paper.gaps.future_work]
-            gaps += [f"Possible gap to check: {item.text} ({item.evidence})" for item in paper.gap_hints]
             sections.append({"heading": "Research gaps", "body": gaps or ["No limitations or future work were detected."]})
-        if "Insights and references" in content:
+        if "Research insights" in content:
             insights = paper.insights
             lines = [
-                f"Readability: {insights.reading_label}",
-                "Key terms by frequency: " + (", ".join(f"{term} ({count})" for term, count in insights.keywords) or "none detected"),
-                "Abbreviations: " + (", ".join(f"{short} = {long}" for short, long in insights.abbreviations) or "none detected"),
-                f"References detected: {paper.references.count if paper.references else 0}",
+                f"Estimated reading time: {insights.reading_minutes} minute(s)",
+                f"Sections detected: {len(insights.section_words or {})}",
             ]
-            if paper.references and paper.references.years:
-                lines.append("Reference years and counts: " + ", ".join(f"{year}: {count}" for year, count in paper.references.years.items()))
-            sections.append({"heading": "Insights and references", "body": lines})
-        if "Citation" in content:
-            cited, extra = cited_info(paper)
-            sections.append({"heading": "Citation", "body": format_citation(cited, paper.name, st.session_state.get("cite_style"), extra)})
+            if insights.section_words:
+                lines.append("Section word distribution: " + ", ".join(
+                    f"{name.replace('_', ' ').title()}: {count:,} words"
+                    for name, count in insights.section_words.items()
+                ))
+            if insights.abbreviations:
+                lines.append("Defined abbreviations: " + ", ".join(
+                    f"{short} = {long}" for short, long in insights.abbreviations
+                ))
+            sections.append({"heading": "Research insights", "body": lines})
         if "Q&A history" in content:
             history = st.session_state.get("qa_history", {}).get(sha, [])
             lines = []

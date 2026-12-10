@@ -7,12 +7,11 @@ from core.brief import build_brief
 from core.config import LIMITS
 from core.custom_summary import clamp_words, ensure_summary
 from core.export import build_card_pdf, build_selected_pdf
-from core.export_docx import build_paper_docx
 from core.paper_name import paper_title
 from core.polish import tidy, tidy_sentence
 from core.preprocess import split_sentences
 from core.security import badge_md, escape_markdown, safe_filename
-from core.summary_card import build_card, card_to_docx
+from core.summary_card import build_card
 from ui.components import bullets, plain
 from ui.tabs.common import download, thumbs
 from ui.tabs.context import TabContext
@@ -146,17 +145,11 @@ def render(ctx: TabContext) -> None:
             st.info("Not enough readable sentences to build a summary.")
 
     card = build_card(a)
-    export_pdf, export_word = st.columns(2, vertical_alignment="center")
     paper_title_text = paper_title(a)
-    with export_pdf:
-        download("Summary (PDF)",
-                 lambda: build_selected_pdf([{"title": paper_title_text,
-                                              "sections": _summary_sections_for_pdf(a, summary_len, view, text, card)}]),
-                 f"{name}_summary.pdf", "application/pdf", f"dl_pdf_{a.sha256}", ctx.log)
-    with export_word:
-        download("Report (Word)", lambda: build_paper_docx(a, summary_len, ctx.cited_ki, style, ctx.cited_extra),
-                 f"{name}_report.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                 f"dl_docx_{a.sha256}", ctx.log)
+    download("Download summary (PDF)",
+             lambda: build_selected_pdf([{"title": paper_title_text,
+                                          "sections": _summary_sections_for_pdf(a, summary_len, view, text, card)}]),
+             f"{name}_summary.pdf", "application/pdf", f"dl_pdf_{a.sha256}", ctx.log)
 
     # ------------------------------------------------------------------ optional local model summary
     _render_local_summary(a, summary_len)
@@ -172,14 +165,8 @@ def render(ctx: TabContext) -> None:
                 with col, st.container(border=True):
                     st.markdown("**" + escape_markdown(r.label) + "**")
                     plain(r.text) if r.found else st.caption(escape_markdown(r.text))
-        c_dl0, c_dl1, _ = st.columns([1, 1, 2], vertical_alignment="center")
-        with c_dl0:
-            download("Card (PDF)", lambda: build_card_pdf(a, card), f"{name}_card.pdf", "application/pdf",
-                     f"dl_card_pdf_{a.sha256}", ctx.log)
-        with c_dl1:
-            download("Card (Word)", lambda: card_to_docx(a, card), f"{name}_card.docx",
-                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                     f"dl_card_docx_{a.sha256}", ctx.log)
+        download("Download paper card (PDF)", lambda: build_card_pdf(a, card), f"{name}_card.pdf", "application/pdf",
+                 f"dl_card_pdf_{a.sha256}", ctx.log)
 
     # ------------------------------------------------------------------ contributions
     if a.contributions:

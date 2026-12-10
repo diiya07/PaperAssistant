@@ -28,10 +28,8 @@ from core.config import ALMOND_CREAM, JET_BLACK, KHAKI_BEIGE, STONE_BROWN
 from core.pipeline import PaperAnalysis
 from core.paper_name import paper_title
 from core.sections import SECTION_LABELS
-from core.cite import apa, bibtex
 from core.brief import build_brief
 from core.polish import tidy
-from core.citations import format_citation, normalize_style
 from core.section_summaries import CORE_ORDER, DISPLAY_ORDER, label as section_label
 from core.security import md_safe, strip_control_chars
 
@@ -303,13 +301,6 @@ def _build_paper_report_impl(a: PaperAnalysis, summary_len: int, citation_info=N
     else:
         story += [_p("Limitations", "h3")] + (_bullets(a.gaps.limitations) or [_p("None found.")])
         story += [_p("Future work", "h3")] + (_bullets(a.gaps.future_work) or [_p("None found.")])
-    if a.gap_hints:
-        story += [_p("Possible gaps to check (rule-based)", "h2"),
-                  _p("Absence and size checks on the extracted text. They are prompts to look, not findings.", "note")]
-        story += _bullets([f"{h.text} ({h.evidence})" for h in a.gap_hints])
-    style = normalize_style(citation_style)
-    story += [_p(f"Citation ({style}; detected automatically, verify before use)", "h2")]
-    story += [_p(line, "body") for line in format_citation(citation_info or ki, a.name, style, citation_extra).split("\n")]
     return _render(story, title)
 
 
@@ -529,25 +520,12 @@ def build_paper_markdown(a: PaperAnalysis, summary_len: int, citation_info=None,
     else:
         out += ["### Limitations"] + [f"- {md_safe(x)}" for x in a.gaps.limitations] + \
                ["### Future work"] + [f"- {md_safe(x)}" for x in a.gaps.future_work] + [""]
-    if a.gap_hints:
-        out += ["## Possible gaps to check (rule-based)",
-                "*Absence and size checks on the extracted text. They are prompts to look, not findings.*"]
-        out += [f"- {md_safe(h.text)} ({md_safe(h.evidence)})" for h in a.gap_hints] + [""]
     out += ["## Insights",
             f"- **Readability:** {ins.reading_ease:.0f}/100 ({md_safe(ins.reading_label)})"]
     if ins.keywords:
         out += ["- **Keywords:** " + md_safe(", ".join(k for k, _ in ins.keywords))]
     if ins.abbreviations:
         out += ["- **Abbreviations:** " + md_safe("; ".join(f"{x} = {y}" for x, y in ins.abbreviations))]
-    cite_ki = citation_info or ki                      # user-corrected metadata when provided
-    if citation_style is None:                         # old behaviour: APA plus BibTeX
-        out += ["", "## Citation (detected automatically, verify before use)", "```", apa(cite_ki, a.name, citation_extra), "```",
-                "```bibtex", bibtex(cite_ki, a.name, citation_extra), "```", ""]
-    else:
-        style = normalize_style(citation_style)
-        fence = "```bibtex" if style == "BibTeX" else "```"
-        out += ["", f"## Citation ({style}; detected automatically, verify before use)", fence,
-                format_citation(cite_ki, a.name, style, citation_extra), "```", ""]
     return "\n".join(out)
 
 
