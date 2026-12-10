@@ -65,6 +65,6 @@ def test_batch_limits_duplicates_and_errors():
     data = b"hello world " * 30
     valid, errors = validate_batch([("a.txt", data), ("b.txt", data), ("c.exe", b"x")])
     assert len(valid) == 1 and len(errors) == 2
-    many = [(f"{i}.txt", data + str(i).encode()) for i in range(8)]
+    many = [(f"{i}.txt", data + str(i).encode()) for i in range(LIMITS.max_files + 3)]
     valid, errors = validate_batch(many)
     assert len(valid) == LIMITS.max_files and errors

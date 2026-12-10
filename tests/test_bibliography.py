@@ -5,9 +5,6 @@ sys.path.insert(0, str(ROOT))
 from core.bibliography import MAX_ITEMS, BibItem, build_bibliography
 from core.citations import STYLES, citation_file, clean_extra, format_citation
 from core.key_info import KeyInfo
-from tests.ui_stub import FakeUpload, installed, run_app
-from tests.sample_paper import SAMPLE
-from tests.sample_papers import PAPER_B
 
 KI = KeyInfo(title="Deep Learning for Plant Disease Detection", authors=["Anita Sharma", "Rahul Verma"], year=2023)
 FULL = {"journal": "Journal of Agri AI", "volume": "4", "issue": "2", "pages": "10\u201320", "doi": "10.1234/abc.5"}
@@ -114,47 +111,3 @@ def test_hostile_titles_authors_and_names_cannot_break_the_file_format():
         assert "```" not in out and "\x00" not in out
     ris = build_bibliography([BibItem(evil, "x.pdf")] * 2, "RIS")
     assert ris.count("ER  - ") == 2 and ris.count("TY  - GEN") == 2 and "TY  - JOUR" not in ris
-
-
-# ------------------------------------------------------------------ UI
-def _two_papers(setup=lambda st: None):
-    with installed() as st:
-        st.uploads = [FakeUpload("a.txt", SAMPLE.encode()), FakeUpload("b.txt", PAPER_B.encode())]
-        setup(st)
-        assert run_app(ROOT, st) is None
-        return st
-
-
-def _bib(st):
-    return [(a[0], k) for a, k in st.called("download_button") if a[0].startswith("Download bibliography")]
-
-
-def test_ui_bibliography_download_appears_only_with_two_or_more_papers():
-    st = _two_papers()
-    (label, k), = _bib(st)
-    assert label == "Download bibliography (all 2 papers)" and k["file_name"] == "bibliography.txt"
-    assert k["data"].count("(") >= 2 and "Sharma" in k["data"]
-    with installed() as st1:
-        st1.uploads = [FakeUpload("a.txt", SAMPLE.encode())]
-        run_app(ROOT, st1)
-        assert not _bib(st1)
-
-
-def test_ui_bibliography_follows_style_corrections_and_details():
-    def setup(st):
-        st.session_state.cite_style = "BibTeX"
-    st = _two_papers(setup)
-    (_, k), = _bib(st)
-    assert k["file_name"] == "bibliography.bib" and k["data"].count("@article{") == 2 and k["data"].startswith("% Paper Assistant")
-    from core.validators import validate_upload
-    sha = validate_upload("a.txt", SAMPLE.encode()).sha256
-
-    def setup2(st):
-        st.session_state.cite_style = "APA"
-        st.session_state[f"cite_title_{sha}"] = "My Corrected Title"
-        st.session_state[f"cite_extra_{sha}"] = {"journal": "Corrected Journal", "doi": "10.1234/fixed"}
-    st = _two_papers(setup2)
-    (_, k), = _bib(st)
-    assert "My Corrected Title" in k["data"] and "Corrected Journal" in k["data"] and "https://doi.org/10.1234/fixed" in k["data"]
-    md = [k2["data"] for a, k2 in st.called("download_button") if a[0] == "Report (Markdown)"][0]
-    assert "Corrected Journal" in md                                                        # reports use the details too

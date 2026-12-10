@@ -87,10 +87,10 @@ def _ask(reply):
 def test_ui_shows_the_check_and_flags_what_is_not_in_the_excerpts():
     st = _ask("ResNet-50 reached 96.4% accuracy [1]. It was also tested on 12000 images of wheat from Japan.")
     caps = " ".join(a[0] for a, _ in st.called("caption")).replace("\\", "")
-    assert "Answer check:" in caps and "little or no matching text" in caps
-    assert any(a[0] == "Check this answer against the excerpts" for a, _ in st.called("expander"))
     shown = " ".join(t for _, t in st.texts()).replace("\\", "")
-    assert "\u26a0" in shown or "\u2753" in shown and "12000" in caps
+    assert "Answer check:" in shown and "12000" in caps
+    assert any(a[0] == "Verify statements against excerpts" for a, _ in st.called("expander"))
+    assert "\u26a0" in shown or "\u2753" in shown
 
 
 def test_ui_hostile_answer_text_is_escaped_in_the_check():

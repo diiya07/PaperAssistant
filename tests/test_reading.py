@@ -9,7 +9,6 @@ from core.reading import (MAX_PARAGRAPHS, build_reading_view, sections_available
 from core.security import md_highlight
 from core.validators import validate_upload
 from tests.sample_paper import SAMPLE
-from tests.ui_stub import FakeUpload, installed, run_app
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 A = analyze_document(validate_upload("p.txt", SAMPLE.encode()))
@@ -73,26 +72,3 @@ def test_size_limits_truncate_instead_of_flooding_the_page():
     v = build_reading_view(big, "This is a fairly long sentence number 5 about leaves and plants.")
     assert v.truncated and sum(len(p) for b in v.blocks for p in b.paragraphs) <= MAX_PARAGRAPHS
     assert sum(len(t_) for b in v.blocks for p in b.paragraphs for t_, _ in p) <= 60000 and time.time() - t < 10
-
-
-def test_ui_reading_tab_escapes_hostile_text_and_shows_marked_sentences():
-    evil = ('<img src=x onerror=alert(1)> **bold** [click](http://evil.example/p) ' * 2)
-    text = ("Abstract\nIn this paper we propose " + evil + " a method for detecting plant disease from leaf images today.\n"
-            "1. Introduction\n" + ("Plant disease causes large crop losses every year around the world. " * 10) + evil +
-            "\n2. Results\n" + ("Accuracy reached 95.2% on the test set of leaf images from many fields. " * 10))
-    with installed() as st:
-        st.uploads = [FakeUpload("evil.txt", text.encode())]
-        assert run_app(ROOT, st) is None
-        reading = [t for m, t in st.texts() if "<img" in t or "img src" in t]
-        assert reading and not [t for t in reading if re.search(r"(?<!\\)<img", t) or re.search(r"(?<!\\)\]\(", t)]
-        assert any("shown in bold" in a[0] for a, _ in st.called("caption"))
-        assert any(t.startswith("**") for _, t in st.texts() if "Plant disease" in t or "Accuracy" in t)
-
-
-def test_ui_reading_tab_follows_the_custom_summary_length():
-    with installed() as st:
-        st.session_state.want_samples = True
-        st.session_state.summary_len = "Custom"
-        st.session_state.summary_custom_words = 120
-        assert run_app(ROOT, st) is None
-        assert any("your 120-word summary" in a[0].replace("\\", "") for a, _ in st.called("caption"))

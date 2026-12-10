@@ -9,12 +9,21 @@ UI_FILES = sorted(p for p in (ROOT / "ui").rglob("*.py") if p.name != "__init__.
 
 def test_ui_tabs_exist_and_are_scanned():
     names = {p.name for p in UI_FILES}
-    assert {"summary.py", "sections.py", "insights.py", "gaps.py", "search.py", "compare.py", "ask.py",
+    assert {"summary.py", "sections.py", "insights.py", "gaps.py", "compare.py", "ask.py",
             "context.py", "common.py"} <= names
 
 
 def test_unsafe_html_only_in_components_and_styles_across_all_of_ui():
-    hits = {p.relative_to(ROOT).as_posix() for p in UI_FILES if "unsafe_allow_html" in p.read_text(encoding="utf-8")}
+    hits = {
+        p.relative_to(ROOT).as_posix()
+        for p in UI_FILES
+        if any(
+            k.arg == "unsafe_allow_html"
+            for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
+            if isinstance(n, ast.Call)
+            for k in n.keywords
+        )
+    }
     assert hits == {"ui/components.py", "ui/styles.py"}, hits
 
 

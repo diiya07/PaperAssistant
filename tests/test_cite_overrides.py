@@ -55,5 +55,5 @@ def test_markdown_report_uses_corrected_citation():
     a = analyze_document(validate_upload("p.txt", text.encode()))
     fixed = with_overrides(a.key_info, "Right Title", "Ada Lovelace", "2021")
     md = build_paper_markdown(a, 100, fixed)
-    assert "Lovelace, A. (2021). Right Title." in md
+    assert "## Summary (about 100 words)" in md and "Citation" not in md
     assert "Lovelace" not in build_paper_markdown(a, 100)

@@ -155,14 +155,14 @@ def test_ui_scope_choice_only_appears_with_two_papers_and_multi_uses_all_papers(
     assert system == MULTI_INSTRUCTION and "(Paper 1)" in prompt and "(Paper 2)" in prompt and "a.txt" not in prompt
     hist = st.session_state.qa_history["__all_papers__"]
     assert len(hist) == 1 and hist[0].legend == "Paper 1 = a.txt; Paper 2 = b.txt" and hist[0].sources
-    md = [k["data"] for a, k in st.called("download_button") if a[0] == "Download Q&A history (Markdown)"][0]
-    assert "Papers: Paper 1 = a.txt" in md and "a.txt \u2022" in md
+    texts = " ".join(t for _, t in st.texts()).replace("\\", "")
+    assert "Papers: Paper 1 = a.txt; Paper 2 = b.txt" in texts and "a.txt \u2022" in texts
     assert any(a[0] == "Ask about" for a, _ in st.called("radio"))
 
 
 def test_ui_single_paper_scope_is_unchanged_and_one_paper_has_no_scope_choice():
     prompts = []
-    st = _ui(lambda st: st.session_state.update(qa_consent=True), prompts)             # default scope: this paper
+    st = _ui(lambda st: st.session_state.update(qa_consent=True, qa_scope="This paper"), prompts)
     assert "(Paper 1)" not in prompts[0][1] and "__all_papers__" not in st.session_state.qa_history
     saved, old = qa.gemini_generate, os.environ.get("GEMINI_API_KEY")
     os.environ["GEMINI_API_KEY"] = "test-key-not-real"

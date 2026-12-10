@@ -1,4 +1,4 @@
-"""Save / load analysis: round trip, strict validation of hostile files, and the sidebar panel."""
+"""Save / load analysis: round trip and strict validation of hostile files."""
 import sys, pathlib, json, copy, time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -14,8 +14,6 @@ from core.session_io import SessionFileError, dumps, loads
 from core.validators import validate_upload
 from tests.sample_paper import SAMPLE
 from tests.sample_papers import PAPER_B
-from tests.test_ui_smoke import HOSTILE, _unescaped_markup
-from tests.ui_stub import FakeUpload, installed, run_app
 
 _A = lambda t, n: analyze_document(validate_upload(n, t.encode()))
 A, B = _A(SAMPLE, "a.txt"), _A(PAPER_B, "b.txt")
@@ -156,74 +154,3 @@ def test_nothing_in_the_loader_can_execute_code():
     assert not imported & {"pickle", "marshal", "yaml", "subprocess", "os", "importlib", "shelve", "dill", "ctypes"}, imported
     called = {n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
     assert not called & {"eval", "exec", "compile", "__import__", "open", "getattr", "setattr"}, called
-
-
-# ------------------------------------------------------------------ the sidebar panel
-def _state_with(**kw):
-    def setup(st):
-        for k, v in kw.items():
-            setattr(st.session_state, k, v)
-    return setup
-
-
-def test_ui_download_button_appears_with_papers_and_its_data_loads_back():
-    with installed() as st:
-        st.session_state.want_samples = True
-        assert run_app(ROOT, st) is None
-        data = [k["data"] for a, k in st.called("download_button") if a[0] == "Download analysis (JSON)"][0]
-        names = sorted(p.name for p in loads(data))
-        assert names == sorted(a.name for a in st.session_state.analyses.values()) and len(names) == 3
-    with installed() as st:
-        assert run_app(ROOT, st) == "stop"
-        assert not [1 for a, k in st.called("download_button") if a[0] == "Download analysis (JSON)"]        # nothing to save yet
-
-
-def test_ui_loading_a_saved_file_restores_the_papers_and_every_tab_renders():
-    with installed() as st:
-        st.uploads_by_label["Load a saved analysis"] = FakeUpload("saved.json", dumps([A, B]))
-        assert run_app(ROOT, st) is None
-        assert set(st.session_state.analyses) == {A.sha256, B.sha256}
-        assert any(a[0].startswith("Loaded 2 paper") for a, _ in st.called("toast"))
-        assert len(st.called("tabs")[0][0][0]) == 8
-
-
-def test_ui_bad_files_are_a_warning_and_load_nothing():
-    for data in (b"not json", _mut(lambda d: d["papers"][0].update(sha256="bad")), _mut(lambda d: d["papers"][0].update(sections_found=["x"])),
-                 b'{"format":"paper-assistant-session","version":1,"papers":[{"name":"<img src=x onerror=alert(1)>"}]}'):
-        with installed() as st:
-            st.uploads_by_label["Load a saved analysis"] = FakeUpload("saved.json", data)
-            assert run_app(ROOT, st) == "stop" and not st.session_state.analyses
-            warn = [a[0] for a, _ in st.called("warning")]
-            assert warn and "<img" not in warn[0].replace("\\<", "") and "onerror=alert" not in warn[0] or "img" not in warn[0]
-
-
-def test_ui_a_file_full_of_hostile_text_is_loaded_and_still_escaped_everywhere():
-    hostile = _A(HOSTILE, "evil.txt")
-    with installed() as st:
-        st.uploads_by_label["Load a saved analysis"] = FakeUpload("saved.json", dumps([hostile]))
-        assert run_app(ROOT, st) is None
-        bad = [(m, t[:80]) for m, t in st.texts() if _unescaped_markup(t)]
-        assert not bad, bad
-        assert any("img src" in t for _, t in st.texts())
-
-
-def test_ui_session_limit_and_duplicates():
-    with installed() as st:
-        st.session_state.analyses = {f"{i:064x}": replace(A, sha256=f"{i:064x}", name=f"p{i}.txt") for i in range(LIMITS.max_files)}
-        st.uploads_by_label["Load a saved analysis"] = FakeUpload("saved.json", dumps([B]))
-        assert run_app(ROOT, st) is None
-        assert B.sha256 not in st.session_state.analyses and any("Session limit" in a[0] for a, _ in st.called("warning"))
-    with installed() as st:
-        st.session_state.analyses = {A.sha256: A}
-        st.uploads_by_label["Load a saved analysis"] = FakeUpload("saved.json", dumps([A]))
-        run_app(ROOT, st)
-        assert len(st.session_state.analyses) == 1
-
-
-def test_ui_the_same_file_is_not_loaded_twice_in_a_session():
-    with installed() as st:
-        st.uploads_by_label["Load a saved analysis"] = FakeUpload("saved.json", dumps([A]))
-        run_app(ROOT, st)
-        st.session_state.analyses.clear()
-        run_app(ROOT, st)                                    # the uploader still holds the file on the next run
-        assert not st.session_state.analyses

@@ -295,6 +295,6 @@ def test_ui_shows_the_cjk_note_and_hides_the_english_only_readability_score():
             assert run_app(ROOT, st) is None
             infos = " ".join(a[0] for a, _ in st.called("info")).replace("\\", "")
             assert "Chinese text detected" in infos and "pip install jieba" in infos
-            readability = [a for a, k in st.called("metric") if a[0] == "Readability"]
-            assert readability and readability[0][1] == "n/a"
-            assert len(st.called("tabs")[0][0][0]) == 8
+            metrics = {a[0]: a[1] for a, k in st.called("metric")}
+            assert "Estimated reading time" in metrics and "Readability" not in metrics
+            assert len(st.called("tabs")[0][0][0]) == 6

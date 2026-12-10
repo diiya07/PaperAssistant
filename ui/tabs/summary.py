@@ -98,7 +98,7 @@ def render(ctx: TabContext) -> None:
     # ------------------------------------------------------------------ executive brief (above summary workspace)
     _render_brief(a)
 
-    name, style = safe_filename(a.name), ctx.citation_style
+    name = safe_filename(a.name)
 
     # ------------------------------------------------------------------ summary workspace
     with st.container(border=True, key="summary-controls"):

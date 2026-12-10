@@ -97,10 +97,9 @@ def test_markdown_export_has_no_live_markup():
     evil = '![x](http://evil/p.png) <script>alert(1)</script> [click](javascript:1)'
     a = replace(A, key_info=replace(A.key_info, title=evil, findings=[evil], datasets=[evil], problem=evil))
     md = build_paper_markdown(a, 250)
-    assert md.startswith("# ") and "## Citation" in md and "## Insights" in md
-    body = md.split("## Citation")[0]               # the citation block is code-fenced and backtick-free
-    assert not re.search(r"(?<!\\)[\[\]<>]", body.replace("\n- ", "\n")), "unescaped [ ] < > found"
-    assert "\\[click\\]" in body and "\\<script\\>" in body and "\\!\\[x\\]" in body
+    assert md.startswith("# ") and "## Insights" in md
+    assert not re.search(r"(?<!\\)[\[\]<>]", md.replace("\n- ", "\n")), "unescaped [ ] < > found"
+    assert "\\[click\\]" in md and "\\<script\\>" in md and "\\!\\[x\\]" in md
 
 
 def test_csv_blocks_formula_injection():

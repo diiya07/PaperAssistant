@@ -149,11 +149,15 @@ def test_loading_the_model_has_its_own_longer_time_limit_and_clear_messages():
         ab._MODELS.clear()
 
 
-def _run(st_setup):
+def _run(st_setup, expected="done"):
     with installed() as st:
         st.uploads = [FakeUpload("p.txt", SAMPLE.encode())]
         st_setup(st)
-        assert run_app(ROOT, st) is None
+        res = run_app(ROOT, st)
+        if expected == "done":
+            assert res is None
+        else:
+            assert res == expected
         return st
 
 
@@ -161,35 +165,40 @@ def test_ui_is_off_by_default_and_never_calls_the_model():
     calls = []
     with patched(ab, _generate_local=lambda *a: calls.append(1) or "x", _has=lambda m: True, _load_model=lambda n: None):
         st = _run(lambda st: None)
-    assert not calls and not any("AI-written summary" == a[0].strip("*") for a, _ in st.called("markdown"))
-    assert any("AI-written summary (local model, off by default)" in a[0] for a, _ in st.called("checkbox"))
+    assert not calls
+    assert any("Generate local summary" in a[0] for a, _ in st.called("button"))
 
 
 def test_ui_toggle_without_the_packages_shows_the_install_message_and_keeps_the_extractive_summary():
     with patched(ab, _has=lambda m: False):
-        st = _run(lambda st: st.session_state.update(abstractive_on=True))
-    assert any("pip install -r requirements-optional.txt" in a[0].replace("\\", "") for a, _ in st.called("info"))
-    assert any("extractive" in a[0] for a, _ in st.called("caption"))
+        st = _run(lambda st: None)
+    assert any("pip install -r requirements-optional.txt" in a[0].replace("\\", "") for a, _ in st.called("caption"))
+    assert any("Full summary" in a[0] for a, _ in st.called("markdown"))
 
 
 def test_ui_toggle_with_a_model_labels_the_result_and_escapes_it():
     evil = "<img src=x onerror=alert(1)> [click](http://evil.example) **bold** The method works."
     with patched(ab, _generate_local=lambda t, w, n: evil, _has=lambda m: True, _load_model=lambda n: None):
-        st = _run(lambda st: st.session_state.update(abstractive_on=True))
-    warnings = [a[0] for a, _ in st.called("warning")]
-    assert any("may paraphrase loosely or add errors" in w for w in warnings)
+        st = _run(lambda st: st.clicked.add("Generate local summary"), expected="rerun")
+        st.clicked.clear()
+        st.calls.clear()
+        with installed(st):
+            assert run_app(ROOT, st) is None
+    captions = [a[0] for a, _ in st.called("caption")]
+    assert any("may paraphrase" in c for c in captions)
     shown = [t for m, t in st.texts() if "img src" in t]
     import re
     assert shown and not [t for t in shown if re.search(r"(?<!\\)<img", t) or re.search(r"(?<!\\)\]\(", t)]
-    assert any("Extractive" in t or "extractive" in t for _, t in st.texts())           # extractive summary still shown
+    assert any("Full summary" in t for _, t in st.texts())
 
 
 def test_ui_model_failure_is_a_warning_not_a_crash():
     def boom(t, w, n):
         raise RuntimeError("secret")
     with patched(ab, _generate_local=boom, _has=lambda m: True, _load_model=lambda n: None):
-        st = _run(lambda st: st.session_state.update(abstractive_on=True))
-    assert any("could not be created" in a[0] for a, _ in st.called("warning"))
+        st = _run(lambda st: st.clicked.add("Generate local summary"))
+    warnings = [a[0] for a, _ in st.called("warning")]
+    assert any("could not be created" in w for w in warnings) and all("secret" not in w for w in warnings)
 
 
 def test_real_model_path_only_runs_when_asked():

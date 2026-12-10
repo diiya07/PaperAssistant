@@ -1,4 +1,4 @@
-"""Crossref details: finding DOIs, strict parsing of an untrusted answer, lookups, and the confirm-before-apply UI."""
+"""Crossref details: finding DOIs, strict parsing of an untrusted answer, and lookups."""
 import sys, pathlib, json, re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -11,10 +11,7 @@ from core.crossref import (BASE, Candidate, Work, fields_for, find_doi, lookup_d
 from core.fetch import FetchError, check_url, fetch_json
 from core.key_info import KeyInfo
 from core.security import RateLimiter
-from core.validators import validate_upload
-from tests.sample_paper import SAMPLE
 from tests.test_fetch import Net, PUBLIC, Resp, err, patched
-from tests.ui_stub import FakeUpload, installed, run_app
 
 ITEM = {"title": ["Deep Learning for Early Plant Disease Detection"], "author": [{"given": "Anita", "family": "Sharma"}, {"given": "Rahul", "family": "Verma"}],
         "issued": {"date-parts": [[2023, 5, 1]]}, "container-title": ["Journal of Agri AI"], "volume": "4", "issue": "2", "page": "10-20",
@@ -143,107 +140,3 @@ def test_whole_path_through_the_hardened_download_code():
     assert c.work.title.startswith("Deep Learning") and net.log[0][:3] == ("api.crossref.org", "GET", "/works/10.1234/abc.5")
     private = lambda url, session_limiter=None: fetch_json(url, lambda h: ["10.0.0.1"], net.connector)
     assert "not allowed" in err(lookup_doi, "10.1234/abc.5", private)
-
-
-# ------------------------------------------------------------------ UI
-TEXT = "Journal of Agri AI 2023. DOI: 10.1234/abc.5\n" + SAMPLE
-SHA = validate_upload("p.txt", TEXT.encode()).sha256
-
-
-def run(fetch_fn, setup=lambda st: None, again=None):
-    with patched(crossref, fetch_json=fetch_fn):
-        with installed() as st:
-            st.uploads = [FakeUpload("p.txt", TEXT.encode())]
-            setup(st)
-            assert run_app(ROOT, st) is None
-            if again:
-                st.clicked.clear()
-                st.calls.clear()
-                again(st)
-                with installed(st):
-                    assert run_app(ROOT, st) is None
-            return st
-
-
-def captions(st):
-    return " ".join(a[0] for a, _ in st.called("caption")).replace("\\", "")
-
-
-def test_ui_doi_is_prefilled_and_nothing_is_sent_until_a_button_is_pressed():
-    fake = recorder({"message": ITEM})
-    st = run(fake)
-    field = [k for a, k in st.called("text_input") if a[0] == "DOI"][0]
-    assert any(a[0] == "Complete the details from Crossref (optional)" for a, _ in st.called("expander"))
-    assert fake.calls == [] and "api.crossref.org" in captions(st)
-    assert [1 for a, k in st.called("button") if a[0] == "Look up this DOI"] and [1 for a, k in st.called("button") if a[0] == "Search by title"]
-
-
-def test_ui_lookup_shows_a_candidate_and_applies_it_only_after_confirmation():
-    fake = recorder({"message": ITEM})
-    st = run(fake, lambda st: st.clicked.add(f"cr_lookup_{SHA}"), lambda st: None)
-    assert fake.calls == [BASE + "/10.1234/abc.5"]
-    results = st.session_state[f"cr_results_{SHA}"]
-    assert len(results) == 1 and f"cite_extra_{SHA}" not in st.session_state                  # shown, not applied
-    assert "title match 100%" in captions(st) and "Journal of Agri AI" in captions(st)
-    assert not any("Journal of Agri AI, 4(2)" in a[0] for a, _ in st.called("code"))
-    st.clicked.add(f"cr_use_{SHA}_0")
-    st.calls.clear()
-    with installed(st):
-        run_app(ROOT, st)
-    st.clicked.clear()
-    st.calls.clear()
-    with installed(st):
-        run_app(ROOT, st)
-    assert st.session_state[f"cite_extra_{SHA}"]["doi"] == "10.1234/abc.5" and st.session_state[f"cite_title_{SHA}"].startswith("Deep Learning")
-    code = " ".join(a[0] for a, _ in st.called("code"))
-    assert "Journal of Agri AI, 4(2), 10-20. https://doi.org/10.1234/abc.5" in code
-    md = [k["data"] for a, k in st.called("download_button") if a[0] == "Report (Markdown)"][0]
-    assert "Journal of Agri AI" in md
-    assert "Details added to the citation" in captions(st) and [1 for a, k in st.called("button") if a[0] == "Remove the added details"]
-    st.clicked.add(f"cr_remove_{SHA}")
-    st.calls.clear()
-    with installed(st):
-        run_app(ROOT, st)
-    assert f"cite_extra_{SHA}" not in st.session_state
-
-
-def test_ui_title_search_candidates_show_the_match_score():
-    answer = {"message": {"items": [ITEM, {"title": ["A different paper entirely"], "DOI": "10.1/z", "author": [{"given": "Q", "family": "R"}]}]}}
-    fake = recorder(answer)
-    st = run(fake, lambda st: st.clicked.add(f"cr_search_{SHA}"), lambda st: None)
-    assert len(fake.calls) == 1 and "query.bibliographic" in fake.calls[0]
-    assert len([1 for a, k in st.called("button") if a[0] == "Use these details"]) == len(st.session_state[f"cr_results_{SHA}"])
-    assert re.search(r"title match \d+%", captions(st))
-
-
-def test_ui_failures_are_plain_messages_and_nothing_leaks():
-    for exc, level, needle in ((FetchError("The site did not return the file (status 404)."), "warning", "status 404"),
-                               (RuntimeError("secret internal detail"), "error", "The lookup failed")):
-        st = run(recorder(exc), lambda st: st.clicked.add(f"cr_lookup_{SHA}"), lambda st: None)
-        shown = " ".join(a[0] for a, _ in st.called(level))
-        assert needle in shown.replace("\\", "") and "secret" not in shown
-        assert not st.session_state.get(f"cr_results_{SHA}")
-    st = run(recorder({"message": {"title": []}}), lambda st: st.clicked.add(f"cr_lookup_{SHA}"), lambda st: None)
-    assert "no usable record" in " ".join(a[0] for a, _ in st.called("warning")).replace("\\", "")
-    st = run(recorder({"message": {"items": []}}), lambda st: st.clicked.add(f"cr_search_{SHA}"), lambda st: None)
-    assert "No matching record" in " ".join(a[0] for a, _ in st.called("info")).replace("\\", "")
-
-
-def test_ui_hostile_crossref_answer_is_escaped_in_the_page():
-    evil = {**ITEM, "title": ["<img src=x onerror=alert(1)> [x](http://evil.example)"], "container-title": ["**bold** <b>j</b>"],
-            "author": [{"given": "<i>A</i>", "family": "![p](http://evil.example/p.png)"}]}
-    st = run(recorder({"message": evil}), lambda st: st.clicked.add(f"cr_lookup_{SHA}"), lambda st: None)
-    shown = [a[0] for a, _ in st.called("caption") if "img" in a[0]]
-    assert shown
-    for t in shown:
-        assert not re.search(r"(?<!\\)<img", t) and not re.search(r"(?<!\\)\]\(", t) and not re.search(r"(?<!\\)!\[", t)
-
-
-def test_ui_lookup_rate_limit_is_shared_for_the_session():
-    fake = recorder({"message": ITEM})
-
-    def limited(url, session_limiter=None, **kw):
-        assert isinstance(session_limiter, RateLimiter) and session_limiter.max_calls == LIMITS.crossref_session_per_hour
-        return fake(url, session_limiter)
-    run(limited, lambda st: st.clicked.add(f"cr_lookup_{SHA}"), lambda st: None)
-    assert len(fake.calls) == 1

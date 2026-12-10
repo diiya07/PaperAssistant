@@ -2,18 +2,18 @@
 import streamlit as st
 
 from core.export import build_selected_pdf
-from core.security import safe_filename
+from core.security import escape_markdown, safe_filename
 from ui.components import bullets, labeled, pick_paper_prompt
 from ui.tabs.common import download
 from ui.tabs.context import TabContext
 
 
 def _show_list(title: str, items: list[str], empty: str) -> None:
-    st.markdown(f"#### {title}")
+    st.markdown("#### " + escape_markdown(title))
     if items:
         bullets(items)
     else:
-        st.caption(empty)
+        st.caption(escape_markdown(empty))
 
 
 def render(ctx: TabContext) -> None:

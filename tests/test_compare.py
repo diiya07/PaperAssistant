@@ -2,6 +2,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pytest
 from core.compare import compare_papers, similarity_band
+from core.config import LIMITS
 from core.pipeline import analyze_document
 from core.validators import validate_upload
 from tests.sample_paper import SAMPLE
@@ -39,22 +40,22 @@ def test_partial_overlap_with_three_papers():
 def test_metric_table_and_opportunities():
     c = compare_papers([A, C])
     acc = next(r for r in c.metric_rows if r["Metric"].lower() == "accuracy")
-    assert acc["P1"] == "96.4%" and acc["P2"] == "94.2%"
+    assert acc[c.labels[0]].startswith("96.4%") and acc[c.labels[1]].startswith("94.2%")
     assert c.opportunities and any("VGG-16" in o or "ResNet-50" in o for o in c.opportunities)
     assert c.future_work
 
 
 def test_overview_has_one_column_per_paper():
     c = compare_papers([A, B])
-    assert all({"P1", "P2"} <= set(r) for r in c.overview)
-    assert c.overview[0]["P1"].startswith("Deep Learning")
+    assert all(set(c.labels) <= set(r) for r in c.overview)
+    assert c.overview[0][c.labels[0]] == "p"
 
 
 def test_paper_count_limits():
     with pytest.raises(ValueError):
         compare_papers([A])
     with pytest.raises(ValueError):
-        compare_papers([A] * 6)
+        compare_papers([A] * (LIMITS.max_files + 1))
 
 
 def test_similarity_band():
