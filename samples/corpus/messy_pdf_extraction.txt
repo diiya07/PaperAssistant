@@ -1,0 +1,46 @@
+Neural Style Transfer for Real-Time Video Stylisation
+Wang Jun, Amelia Brooks and Hiro Tanaka
+Department of Computer Science, Eastgate University
+2022
+
+Abstract
+Neural style transfer can repaint images in the style of famous artworks, but applying it to video is slow and produces ﬂicker. We present a feed-forward network that stylises video in real time while keeping consecutive frames consistent. Our model runs at 38 frames per second and reduces ﬂicker by 41% compared with per-frame stylisation.
+
+1
+
+Journal of Visual Computing, Vol. 12 (2022)
+1
+
+Introduction
+Artists and developers want to apply painting styles to video without long rendering times. Early optimisation based methods take minutes per image. Feed-forward networks are much faster but treat every frame independently, which causes visible ﬂicker between frames. This paper addresses the problem of fast and temporally consistent video style transfer.
+
+2
+Related Work
+Gatys and colleagues introduced optimisation based style trans-
+fer using features from a convolutional network. Johnson and colleagues later trained feed-forward networks that produce a stylised image in a single pass. Video methods add optical ﬂow to enforce consistency but are expensive.
+
+3
+
+Journal of Visual Computing, Vol. 12 (2022)
+2
+
+Method
+Our network takes the current frame and the previous stylised frame as input. A temporal loss penalises differences between warped consecutive outputs. The network is trained on the Videvo dataset with a mixture of style and content losses.
+Fig. 2. Architecture of the proposed network.
+Model Speed (fps) Flicker
+Per-frame 61 1.00
+Ours 38 0.59
+4
+Experiments
+We compare our model with per-frame stylisation and an optical ﬂow based method on the Videvo dataset. Our model runs at 38 frames per second, while the optical ﬂow method runs at 3 frames per second. Flicker is reduced by 41% relative to per-frame stylisation. In a user study, 72% of participants preferred our videos.
+
+Journal of Visual Computing, Vol. 12 (2022)
+3
+
+
+5
+Conclusion
+We presented a real-time video style transfer network with consistent frames. The model was trained on a single dataset and may not generalise to fast camera motion. Future work will study longer sequences and interactive control.
+
+References
+[1] L. Gatys, A. Ecker and M. Bethge. Image style transfer using convolutional neural networks. CVPR 2016.

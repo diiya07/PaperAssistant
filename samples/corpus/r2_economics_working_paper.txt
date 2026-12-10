@@ -1,0 +1,27 @@
+Minimum Wages and Informal Employment: Evidence from Staggered State Reforms
+Working Paper No. 214
+Marta Gonzalez and Ethan Brooks
+Centre for Labour Economics, Harbourview University
+March 2021
+
+Abstract. We study how state minimum wage increases affect informal employment using a difference-in-differences design. Using survey data on 12,500 households, we find that a 10 percent increase in the minimum wage raises informal employment by 1.8 percentage points. The effect is concentrated among low-skilled workers.
+JEL Classification: J23, J46, E24
+Keywords: minimum wage, informality, labour markets
+
+1. Introduction
+Minimum wages are a common policy tool but their effect on informal work is debated. Higher wages may push workers out of formal jobs when enforcement is weak. This paper contributes new evidence from a setting with staggered state reforms.
+
+2. Data and Empirical Strategy
+We use a household survey covering 12,500 households between 2010 and 2018. Our main specification is a difference-in-differences regression with state and year fixed effects. Standard errors are clustered at the state level.
+
+3. Empirical Results
+A 10 percent increase in the minimum wage raises the informal employment rate by 1.8 percentage points (p < 0.01). The coefficient is larger for workers without secondary education.
+
+4. Robustness Checks
+Results are similar when we use an instrumental variable approach and when we drop the largest states.
+
+5. Conclusion
+Minimum wage increases push some workers into informal jobs where enforcement is weak. Our data cover only urban households, so rural effects remain unknown. Future work should study enforcement policies directly.
+
+References
+Card, D. and Krueger, A. (1994). Minimum wages and employment. American Economic Review.

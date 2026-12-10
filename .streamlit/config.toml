@@ -1,0 +1,28 @@
+# Modern Light Theme (Blue & Cream: #3368A0 #66A3BF #C8DFDB #F2EFE7)
+[theme]
+base = "light"
+font = "sans serif"
+baseFontSize = 16
+primaryColor = "#3368A0"
+backgroundColor = "#F2EFE7"
+secondaryBackgroundColor = "#E4EEEA"
+textColor = "#17304A"
+borderColor = "#C8DFDB"
+
+[theme.sidebar]
+backgroundColor = "#C8DFDB"
+secondaryBackgroundColor = "#FFFFFF"
+
+[server]
+enableXsrfProtection = true
+enableCORS = true
+maxUploadSize = 10                    # MB, hard cap enforced by the server
+headless = true
+address = "localhost"                  # local dev: only this computer can open the app
+
+[client]
+showErrorDetails = "none"             # never leak stack traces to users
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

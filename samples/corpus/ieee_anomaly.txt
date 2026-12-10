@@ -1,0 +1,30 @@
+Anomaly Detection in Smart Grid Data Using a Stacked LSTM Autoencoder
+Maria Fernandez1, John K. Okafor2, and Li Wei1
+1Department of Electrical Engineering, Northfield Institute of Technology
+2Energy Systems Laboratory, Westbrook University
+IEEE Transactions on Smart Systems, vol. 14, no. 3, pp. 211-220, 2021
+
+Abstract—Detecting abnormal electricity consumption is important for fault prevention and fraud control in smart grids. This paper proposes a stacked LSTM autoencoder that learns normal load patterns and flags large reconstruction errors. We evaluate the approach on the Pecan Street dataset and compare it with isolation forest and one-class SVM baselines. The proposed model reaches an F1 score of 0.92 and a recall of 94.1%, outperforming both baselines.
+Index Terms—anomaly detection, smart grid, LSTM, autoencoder
+
+I. INTRODUCTION
+Smart meters record household consumption every few minutes, producing large volumes of time series data. Utilities want to find abnormal patterns that indicate faults, theft or unusual events. Manual inspection is impossible at this scale. This paper addresses the problem of unsupervised anomaly detection in smart meter data. Our contributions are a new autoencoder design, a thorough evaluation and an analysis of failure cases.
+
+II. RELATED WORK
+Statistical methods such as moving averages were used in early systems. Machine learning approaches including isolation forest and one-class SVM improved detection but need careful feature engineering. Recurrent networks can model temporal dependencies directly.
+
+III. PROPOSED METHOD
+A. Data Preparation
+We use the Pecan Street dataset, which contains hourly readings from 722 homes over one year. Readings were normalised and split into windows of 24 hours.
+B. Model Architecture
+The encoder stacks two LSTM layers and compresses each window into a small latent vector. The decoder mirrors the encoder and reconstructs the window. A window is flagged as anomalous when its reconstruction error exceeds a threshold chosen on validation data.
+
+IV. EXPERIMENTAL RESULTS
+The autoencoder achieves an F1 score of 0.92 on the test set. The isolation forest baseline reaches an F1 score of 0.81 and the one-class SVM reaches 0.77. Recall of the proposed model is 94.1%, while precision is 90.3%. Most false alarms occur during holidays when consumption patterns change.
+
+V. CONCLUSION
+We presented a stacked LSTM autoencoder for smart grid anomaly detection that outperforms classical baselines. The method is limited to hourly data and was evaluated on a single dataset. In future work we plan to test lower sampling rates and to add explanations for each alarm.
+
+REFERENCES
+[1] F. Liu, K. Ting and Z. Zhou, "Isolation forest," in Proc. ICDM, 2008.
+[2] S. Hochreiter and J. Schmidhuber, "Long short-term memory," Neural Computation, 1997.

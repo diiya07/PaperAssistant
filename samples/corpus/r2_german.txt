@@ -1,0 +1,25 @@
+Auswirkungen der Digitalisierung auf mittelständische Unternehmen in Deutschland
+Anna Schneider und Lukas Weber
+Fakultät für Wirtschaftswissenschaften, Universität Hamburg
+2022
+
+Zusammenfassung
+Diese Studie untersucht, wie mittelständische Unternehmen digitale Technologien einsetzen. Eine Befragung von 180 Unternehmen zeigt, dass Digitalisierung die Produktivität steigert, aber Fachkräftemangel zum Hindernis wird.
+
+1 Einleitung
+Der deutsche Mittelstand gilt als Rückgrat der Wirtschaft. Digitale Technologien verändern Produktionsprozesse und Geschäftsmodelle. Diese Arbeit untersucht den Zusammenhang zwischen Digitalisierung und Produktivität.
+
+2 Methodik
+Wir haben 180 Unternehmen mit einem Fragebogen befragt. Die Daten wurden mit einer linearen Regression ausgewertet.
+
+3 Ergebnisse
+Unternehmen mit hohem Digitalisierungsgrad erzielten eine um 9 Prozent höhere Produktivität. Der Effekt war in der Industrie stärker als im Handel.
+
+4 Diskussion
+Die Ergebnisse stimmen mit früheren Studien überein. Die Stichprobe ist jedoch klein und regional begrenzt.
+
+5 Fazit
+Digitalisierung erhöht die Produktivität mittelständischer Unternehmen. Künftige Forschung sollte weitere Branchen einbeziehen.
+
+Literatur
+[1] Brynjolfsson, E. und McAfee, A. Die zweite Maschinenzeit. 2014.

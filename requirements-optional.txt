@@ -1,0 +1,21 @@
+# Optional features. Install with:  pip install -r requirements-optional.txt
+# The app works without all of these; each feature shows a clear message when its package is missing.
+
+# Interactive comparison charts (heatmap, radar). Without it the app draws simple Streamlit charts.
+plotly>=5.18,<7.0
+
+# AI-written (abstractive) summary with a local model. Large downloads; off by default in the app.
+transformers>=4.40,<6.0
+torch>=2.2,<3.0
+
+# Better Chinese / Japanese tokenizing for keywords and summaries. Without them the app uses built-in fallbacks.
+jieba>=0.42,<0.43
+fugashi>=1.3,<2.0
+unidic-lite>=1.0.8,<2.0
+
+# Built-in OpenID Connect login (only for a deployed server with AUTH_MODE=oidc; needs Streamlit 1.42 or newer).
+Authlib>=1.3,<2.0
+
+# OCR for scanned PDFs needs the free Tesseract PROGRAM (not a Python package):
+#   Windows: https://github.com/UB-Mannheim/tesseract/wiki   macOS: brew install tesseract
+#   Ubuntu/Debian: sudo apt install tesseract-ocr

@@ -1,0 +1,36 @@
+Design and Implementation of a Low-Cost IoT Based Soil Moisture Monitoring System
+A Thesis Submitted in Partial Fulfilment of the Requirements for the Degree of Master of Technology
+by
+Rajesh Kumar Singh
+Department of Electronics Engineering, Hillcrest Institute of Technology
+June 2022
+
+ABSTRACT
+Farmers often irrigate on fixed schedules because they cannot measure soil moisture cheaply. This thesis presents a low-cost wireless soil moisture monitoring system built on the ESP32 microcontroller. The system was deployed on a vegetable farm for ten weeks and reduced water use by 23% compared with the fixed schedule.
+
+CHAPTER 1: INTRODUCTION
+1.1 Background of the Study
+Agriculture consumes most of the freshwater used worldwide. Precision irrigation can reduce waste but commercial sensors are expensive for small farms.
+1.2 Problem Statement
+Small farmers lack affordable tools to decide when to irrigate. This thesis addresses the problem of building a sensor network that costs less than ten dollars per node.
+
+CHAPTER 2: LITERATURE REVIEW
+Earlier systems used capacitive sensors with cellular gateways. Their cost and power use limited adoption in rural areas. LoRa based designs improved range but required specialised gateways.
+
+CHAPTER 3: RESEARCH METHODOLOGY
+3.1 Hardware Design
+Each node combines an ESP32 board, a capacitive moisture sensor and a small solar panel. Nodes send readings to a cloud dashboard every thirty minutes.
+3.2 Calibration
+Sensors were calibrated against oven dried soil samples taken from the same field.
+
+CHAPTER 4: RESULTS AND DISCUSSION
+Calibrated readings agreed with laboratory measurements with an RMSE of 2.1%. The farm used 23% less water during the trial while yields remained similar. Battery life exceeded five weeks per charge.
+
+CHAPTER 5: CONCLUSION AND RECOMMENDATIONS
+The system provides accurate soil moisture data at low cost. The trial covered a single farm and one crop type, so the results should be confirmed elsewhere. Future work will add automatic valve control and test other soil types.
+
+BIBLIOGRAPHY
+[1] A. Kumar and S. Rao. Low-cost sensors for irrigation. Journal of Agricultural Engineering, 2019.
+
+APPENDIX A: CIRCUIT DIAGRAM
+The circuit diagram of the sensor node is shown in this appendix.

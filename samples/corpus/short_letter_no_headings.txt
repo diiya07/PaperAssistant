@@ -1,0 +1,8 @@
+A Simple Test for Detecting Cracks in Concrete Beams Using Smartphone Audio
+Vikram Rao and Sunita Joshi
+
+Concrete beams develop hidden cracks that reduce load capacity. Inspecting them usually requires expensive equipment. We tested whether a smartphone microphone can detect cracks by recording the sound of a tap on the surface.
+
+We tapped twenty beams with and without cracks and recorded the audio. A simple spectral feature separated cracked from intact beams in 18 of 20 cases. The two errors were beams with very fine cracks.
+
+The method is cheap and fast but was tested only on laboratory beams of one size. Field conditions with traffic noise may reduce accuracy. We plan to test the approach on bridge decks next year.

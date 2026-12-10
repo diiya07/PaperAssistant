@@ -1,0 +1,25 @@
+Effets de l'Activité Physique sur la Santé Mentale des Adolescents en France
+Camille Dubois et Julien Moreau
+Laboratoire de Psychologie, Université de Lyon
+2020
+
+Résumé
+Cette étude examine l'effet de l'activité physique sur la santé mentale des adolescents. Un questionnaire a été administré à 540 adolescents dans douze collèges. Les résultats montrent que les adolescents actifs déclarent moins de symptômes d'anxiété.
+
+1. Introduction
+La santé mentale des adolescents est devenue une préoccupation majeure de santé publique. L'activité physique est connue pour ses effets bénéfiques sur l'humeur. Cet article analyse cette relation dans le contexte français.
+
+2. Méthodes
+Un questionnaire a été distribué à 540 adolescents âgés de 12 à 15 ans. Les données ont été analysées par régression logistique.
+
+3. Résultats
+Les adolescents pratiquant au moins trois heures de sport par semaine présentent moins de symptômes d'anxiété (p < 0,05). L'effet est plus marqué chez les filles.
+
+4. Discussion
+Ces résultats confirment les travaux antérieurs. Toutefois, les données sont déclaratives et ne permettent pas d'établir une causalité.
+
+5. Conclusion
+L'activité physique régulière est associée à une meilleure santé mentale. Des recherches futures devraient suivre les mêmes élèves dans le temps.
+
+Références
+[1] World Health Organization. Physical activity and young people. 2010.

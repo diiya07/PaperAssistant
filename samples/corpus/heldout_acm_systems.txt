@@ -1,0 +1,38 @@
+FastLog: Low-Latency Durable Logging for Multi-Core Databases
+Tomasz Kowalski
+University of Westbrook
+Hannah Lee
+Pacific Systems Lab
+ABSTRACT
+Durable logging is a bottleneck for transaction processing on multi-core machines. FastLog is a logging design that removes the central lock and uses per-core buffers with epoch-based flushing. On the TPC-C benchmark FastLog improves throughput by 2.4x and reduces 99th percentile latency by 61% over a state-of-the-art baseline.
+CCS CONCEPTS
+• Information systems → Database transaction processing; • Software and its engineering → Concurrency control.
+KEYWORDS
+logging, durability, transactions
+ACM Reference Format:
+Tomasz Kowalski and Hannah Lee. 2023. FastLog: Low-Latency Durable Logging for Multi-Core Databases. In Proceedings of SIGMOD '23. ACM, New York, NY, USA, 14 pages.
+
+1 INTRODUCTION
+Modern servers have dozens of cores, yet most databases write their log through a single shared buffer. The shared buffer becomes a point of contention that limits throughput. This paper addresses the problem of scaling durable logging with the number of cores. We present FastLog and evaluate it against two production-grade systems.
+
+2 BACKGROUND
+Write-ahead logging guarantees durability by persisting log records before a transaction commits. Group commit amortises flush cost but adds latency.
+
+3 DESIGN
+3.1 Per-core buffers
+Each core appends records to a private buffer without taking locks. A background thread assigns epochs and flushes buffers in epoch order to preserve recovery semantics.
+
+4 EVALUATION
+We run the TPC-C benchmark on a 64-core server with NVMe storage. FastLog reaches 2.4x the throughput of the baseline and cuts 99th percentile latency by 61%. The benefit grows with the number of cores.
+
+5 DISCUSSION
+Epoch-based flushing adds a small recovery delay. Our evaluation covers a single hardware platform, so results on other storage devices may differ.
+
+6 CONCLUSION
+FastLog removes the central logging bottleneck and scales to many cores. Future work includes support for distributed transactions.
+
+ACKNOWLEDGMENTS
+We thank the anonymous reviewers.
+
+REFERENCES
+[1] C. Mohan et al. ARIES: a transaction recovery method. ACM TODS, 1992.

@@ -1,0 +1,25 @@
+Digital Transformation at a Mid-Sized Retail Chain: A Case Study
+Karan Malhotra
+Business School, Crestview University
+2021
+
+Abstract
+This case study describes how a mid-sized retail chain adopted digital tools over three years. We trace decisions about e-commerce, inventory systems and staff training. The company improved online sales but struggled with organisational resistance.
+
+Introduction
+Retailers face pressure from online competitors and changing customer habits. Many mid-sized firms lack the resources of large chains and must choose their investments carefully. This case examines the choices made by one regional retailer and their consequences.
+
+Case Description
+The company operated forty stores and had no online presence in 2018. Management first launched a basic web shop and then integrated it with store inventory. Staff received training in new point-of-sale tools.
+
+Analysis
+Online sales reached 18% of revenue by the third year. Integration of inventory data reduced stock-outs but required costly changes to supplier contracts. Employees resisted new routines until managers involved them in design decisions.
+
+Recommendations
+Firms in similar positions should start with inventory integration before launching new channels. Managers should involve front-line staff early and measure customer satisfaction regularly.
+
+Conclusion
+Digital transformation succeeded where technology choices were matched by organisational change.
+
+References
+Westerman, G. et al. (2014). Leading digital. Harvard Business Review Press.

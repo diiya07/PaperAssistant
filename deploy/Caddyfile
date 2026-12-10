@@ -1,0 +1,21 @@
+# Untested template. Caddy obtains HTTPS certificates automatically.
+# Replace the domain. Streamlit listens on localhost:8501 behind it.
+papers.example.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	request_body {
+		max_size 12MB
+	}
+	# Strongly recommended: the app has no login, so put access control in front of it.
+	# basicauth {
+	#	teamuser <output of: caddy hash-password>
+	# }
+	reverse_proxy 127.0.0.1:8501
+}

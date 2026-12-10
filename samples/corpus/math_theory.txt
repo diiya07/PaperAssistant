@@ -1,0 +1,25 @@
+On the Convergence of Stochastic Gradient Descent with Adaptive Step Sizes
+Elena Petrova and Marcus Lindqvist
+Faculty of Mathematics, Aldermoor University
+
+Abstract
+We study the convergence of stochastic gradient descent (SGD) when the step size is adapted using a running estimate of the gradient variance. For smooth strongly convex objectives we prove a linear convergence rate up to a noise floor, and for non-convex objectives we prove convergence to a stationary point. Our analysis requires weaker assumptions than classical results.
+
+1. Introduction
+Stochastic gradient descent is the workhorse of large scale optimisation. Its performance depends strongly on the choice of step size, which is usually tuned by hand. This paper addresses the problem of choosing step sizes automatically with provable guarantees. We analyse a simple rule based on the observed variance of stochastic gradients.
+
+2. Preliminaries
+Throughout, f denotes a differentiable function with Lipschitz continuous gradient. We write mu for the strong convexity constant and L for the smoothness constant. Stochastic gradients are unbiased with bounded variance.
+
+3. Main Results
+Theorem 1. Let f be L-smooth and mu-strongly convex. Then the expected error of SGD with adaptive step sizes decreases linearly until it reaches a noise floor proportional to the gradient variance.
+Theorem 2. For non-convex smooth objectives the expected squared gradient norm converges to zero at a sublinear rate.
+
+4. Proofs
+Proof of Theorem 1. We start from the descent lemma and take expectations over the sampling noise. Combining the resulting recursion with the step size rule yields the claimed contraction factor.
+
+5. Discussion
+Our bounds match known lower bounds up to constants. A limitation of the analysis is that it assumes bounded gradient noise. It remains open whether this assumption can be removed.
+
+References
+[1] H. Robbins and S. Monro. A stochastic approximation method. Annals of Mathematical Statistics, 1951.

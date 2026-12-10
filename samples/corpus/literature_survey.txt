@@ -1,0 +1,28 @@
+A Survey of Explainable Artificial Intelligence Methods for Healthcare
+Priyanka Desai and Thomas Becker
+Institute of Medical Informatics, Lakeview University
+2022
+
+Abstract
+Machine learning models are increasingly used in clinical decision support, but their predictions are often hard to interpret. This survey reviews explanation methods for healthcare and organises them into a taxonomy. We discuss evaluation practices and highlight open challenges for trustworthy deployment.
+
+1 Introduction
+Hospitals deploy predictive models for diagnosis, triage and risk scoring. Clinicians need to understand why a model makes a recommendation before they can trust it. This survey reviews the literature on explainable artificial intelligence in healthcare. We cover more than one hundred studies published in the last decade.
+
+2 Background and Taxonomy
+Explanation methods can be grouped by when they are applied, by their scope and by their output format. Intrinsic methods build interpretability into the model, while post-hoc methods explain a trained model.
+
+3 Post-hoc Explanation Methods
+Feature attribution methods such as SHAP and LIME estimate the contribution of each input. Saliency maps highlight image regions that influence a prediction. Counterfactual explanations describe the smallest change that would alter an outcome.
+
+4 Applications in Clinical Practice
+Explanations have been used in radiology, pathology and intensive care. Several studies report that explanations increase clinician trust, while others find that they can create over-reliance.
+
+5 Open Challenges and Future Directions
+Evaluation of explanations remains an open problem because ground truth is rarely available. Future research should involve clinicians in the design of explanation interfaces. Another open question is how to explain models trained on multimodal data.
+
+6 Conclusion
+Explainable methods are becoming essential for clinical machine learning. Better evaluation standards are needed before they can be adopted widely.
+
+References
+[1] S. Lundberg and S. Lee. A unified approach to interpreting model predictions. NeurIPS, 2017.

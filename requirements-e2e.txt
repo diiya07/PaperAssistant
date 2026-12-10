@@ -1,0 +1,5 @@
+# Real-browser tests (tests/e2e). Install with:
+#   pip install -r requirements-e2e.txt
+#   python -m playwright install chromium
+# Then run:  RUN_E2E=1 python -m pytest tests/e2e -v     (PowerShell: $env:RUN_E2E = "1"; python -m pytest tests/e2e -v)
+playwright>=1.44,<2.0

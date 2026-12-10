@@ -1,0 +1,37 @@
+# Untested template: Caddy + oauth2-proxy for AUTH_MODE=proxy.
+# oauth2-proxy listens on 127.0.0.1:4180 and does the sign-in with your identity provider.
+# Streamlit listens on 127.0.0.1:8501 and must NOT be reachable from anywhere else.
+papers.example.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	request_body {
+		max_size 12MB
+	}
+
+	# oauth2-proxy's own pages (sign-in callback, sign-out)
+	handle /oauth2/* {
+		reverse_proxy 127.0.0.1:4180
+	}
+
+	handle {
+		# Ask oauth2-proxy whether this request is signed in. Its X-Auth-Request-Email answer REPLACES any value
+		# the browser sent with that name.
+		forward_auth 127.0.0.1:4180 {
+			uri /oauth2/auth
+			copy_headers X-Auth-Request-Email
+		}
+		reverse_proxy 127.0.0.1:8501 {
+			# never pass a browser-supplied secret; add the real one (set PROXY_SECRET in Caddy's environment)
+			header_up -X-Proxy-Secret
+			header_up X-Proxy-Secret {$PROXY_SECRET}
+			header_up -X-Forwarded-Email
+			header_up -X-Forwarded-User
+		}
+	}
+}

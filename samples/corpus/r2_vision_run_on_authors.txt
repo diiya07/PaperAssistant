@@ -1,0 +1,28 @@
+Lightweight Depth Estimation on Mobile Devices with Knowledge Distillation
+Wei Chen Laura Garcia Omar Haddad
+Mobile Vision Group, Atlas Research
+
+Abstract
+Monocular depth estimation is useful for augmented reality but current networks are too large for phones. We distil a large teacher network into a compact student that runs at 30 frames per second on a mid-range phone. On the NYU Depth dataset the student reaches an RMSE of 0.41, close to the teacher's 0.38.
+
+1. Introduction
+Augmented reality applications need depth maps in real time. Large networks achieve high accuracy but drain batteries and run slowly on phones. We address the problem of compressing depth networks without large accuracy loss.
+Figure 1. Overview of the distillation pipeline.
+
+2. Related Work
+Knowledge distillation transfers behaviour from a large model to a small one. It has been applied to classification and detection but less to dense prediction.
+
+3. Approach
+The student mimics the teacher's depth maps and intermediate features. A feature alignment loss is added to the usual regression loss.
+
+4. Experimental Results
+On the NYU Depth dataset the student achieves an RMSE of 0.41 compared with 0.38 for the teacher while using eight times fewer parameters. The student runs at 30 frames per second on a mid-range phone.
+
+5. Ablation Study
+Removing the feature alignment loss raises the RMSE to 0.47.
+
+6. Conclusions
+Distillation yields a compact depth network suitable for mobile devices. We only tested indoor scenes. Future work will cover outdoor environments.
+
+References
+[1] G. Hinton, O. Vinyals and J. Dean. Distilling the knowledge in a neural network. 2015.

@@ -1,0 +1,22 @@
+"""Brand logos as SVG strings (64x64). ACTIVE is the one shown in the app; change it to switch.
+
+The logo is applied through CSS (a data URI on .pa-logo), so it needs no image file and no extra HTML."""
+from urllib.parse import quote
+
+LOGOS = {
+    "1": ('Leaf Page', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3368A0"/><stop offset="1" stop-color="#66A3BF"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M20 12h17l9 9v27a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="#fff"/><path d="M37 12v6a3 3 0 0 0 3 3h6z" fill="#C8DFDB"/><rect x="22" y="26" width="16" height="2.6" rx="1.3" fill="#C8DFDB"/><rect x="22" y="32" width="11" height="2.6" rx="1.3" fill="#C8DFDB"/><path d="M30 48c0-9 6-15 17-15 0 10-6 16-17 15z" fill="#66A3BF"/><path d="M32 47c4-5 8-8 12-10" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>'),
+    "2": ('Book & Sprout', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3368A0"/><stop offset="1" stop-color="#66A3BF"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M9 40c8-4 16-4 23 1 7-5 15-5 23-1v11c-8-4-16-4-23 1-7-5-15-5-23-1z" fill="#fff"/><path d="M32 41v11" stroke="#C8DFDB" stroke-width="2"/><path d="M32 36V23" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M32 25c-8 0-11-4-11-10 8 0 11 4 11 10z" fill="#C8DFDB"/><path d="M32 29c7 0 10-3 10-9-7 0-10 3-10 9z" fill="#fff"/></svg>'),
+    "3": ('Leaf Monogram', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3368A0"/><stop offset="1" stop-color="#66A3BF"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M21 51V13h15a11.5 11.5 0 0 1 0 23H29v15z" fill="#fff"/><circle cx="36" cy="24.5" r="4.6" fill="#4A82B3"/><path d="M42 12c6 0 10 3 10 9-6 0-10-3-10-9z" fill="#C8DFDB"/></svg>'),
+    "4": ('Page Lens', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3368A0"/><stop offset="1" stop-color="#66A3BF"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><rect x="14" y="10" width="30" height="40" rx="5" fill="#fff"/><rect x="20" y="18" width="18" height="2.8" rx="1.4" fill="#C8DFDB"/><rect x="20" y="25" width="12" height="2.8" rx="1.4" fill="#C8DFDB"/><circle cx="40" cy="39" r="10" fill="#4A82B3" fill-opacity=".92" stroke="#fff" stroke-width="4"/><path d="M47.5 46.5L55 54" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M36 41c0-5 3-8 8-8 0 5-3 8-8 8z" fill="#C8DFDB"/></svg>'),
+    "5": ('Paper Stack', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3368A0"/><stop offset="1" stop-color="#66A3BF"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><rect x="17" y="10" width="30" height="36" rx="5" fill="#fff" fill-opacity=".35" transform="rotate(-8 32 32)"/><rect x="17" y="12" width="30" height="36" rx="5" fill="#fff" fill-opacity=".6" transform="rotate(-3 32 32)"/><rect x="17" y="14" width="30" height="36" rx="5" fill="#fff"/><rect x="23" y="22" width="18" height="2.8" rx="1.4" fill="#C8DFDB"/><rect x="23" y="29" width="18" height="2.8" rx="1.4" fill="#C8DFDB"/><path d="M24 41l4.5 4.5L39 36" stroke="#3368A0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'),
+    "6": ('Leaf Bookmark', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3368A0"/><stop offset="1" stop-color="#66A3BF"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M20 9h24a3 3 0 0 1 3 3v43l-15-10-15 10V12a3 3 0 0 1 3-3z" fill="#fff"/><path d="M24 36c0-9 6-15 17-15 0 10-6 16-17 15z" fill="#66A3BF"/><path d="M26 35c4-5 8-8 12-10" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>'),
+}
+ACTIVE = "1"
+
+
+def active_svg() -> str:
+    return LOGOS[ACTIVE][1]
+
+
+def css_url(svg: str) -> str:
+    return 'url("data:image/svg+xml;utf8,' + quote(svg) + '")'

@@ -1,0 +1,34 @@
+Remote Work and Employee Wellbeing: Evidence from a Cross-Sectional Survey in India
+Neha Verma and Rohan Mehta
+Department of Management Studies, Riverside University
+2023
+
+Abstract
+This study examines how remote work intensity relates to employee wellbeing in the Indian IT sector. Data were collected from 412 employees through an online questionnaire. Regression analysis shows that moderate remote work is associated with higher wellbeing, while full-time remote work is not. The findings suggest that organisations should offer flexible hybrid arrangements.
+
+1. Introduction
+Remote work expanded rapidly after 2020 and many firms now keep hybrid policies. Managers worry about isolation and burnout among distributed teams. The purpose of this study is to understand how the amount of remote work affects wellbeing. We contribute evidence from a large emerging market.
+
+2. Literature Review and Hypotheses
+Job demands and resources theory suggests that autonomy improves wellbeing while isolation harms it. Earlier studies in Western countries report mixed findings. We therefore hypothesise that moderate remote work has the strongest positive association.
+
+3. Research Design
+3.1 Sample and procedure
+We surveyed 412 employees from eight firms using an online questionnaire. Participation was voluntary and anonymous.
+3.2 Measures
+Wellbeing was measured with a validated scale (Cronbach's alpha = 0.87). Remote work intensity was the share of days worked from home.
+
+4. Findings
+The regression coefficient for moderate remote work was β = 0.34 (p < 0.01). The model explained R2 = 0.41 of the variance in wellbeing. Full-time remote work showed no significant effect.
+
+5. Discussion
+The results support the hypothesis that flexibility matters more than location. Employees valued autonomy but missed informal contact with colleagues.
+
+6. Limitations and Future Research
+The sample is limited to a single industry and relies on self-reported data. Future research should use longitudinal designs and include other sectors.
+
+7. Conclusion
+Moderate remote work is associated with the highest wellbeing. Organisations should design hybrid policies that protect social contact.
+
+References
+Bakker, A. and Demerouti, E. (2007). The job demands-resources model. Journal of Managerial Psychology.

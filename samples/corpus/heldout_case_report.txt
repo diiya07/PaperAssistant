@@ -1,0 +1,22 @@
+Spontaneous Regression of a Pulmonary Nodule After Antibiotic Therapy: A Case Report
+Rahul Menon and Elisa Ferrari
+Department of Respiratory Medicine, Riverbend Hospital
+2022
+
+Abstract
+We report a 54-year-old man with a solitary pulmonary nodule that regressed completely after a course of antibiotics. Infectious nodules can mimic cancer and unnecessary surgery may be avoided with short-interval imaging.
+
+Introduction
+Solitary pulmonary nodules are common incidental findings on chest imaging. Most guidelines recommend follow-up scans or biopsy depending on size and risk. Infectious causes are less often considered but can resolve with treatment.
+
+Case Presentation
+A 54-year-old man presented with a mild cough and a 14 mm nodule in the right upper lobe on computed tomography. He had no history of smoking. He received a two-week course of antibiotics for suspected infection. A repeat scan after six weeks showed complete resolution of the nodule.
+
+Discussion
+Complete regression of a nodule after antibiotics suggests an infectious cause. Because this is a single case, the finding cannot be generalised. Short-interval imaging before invasive procedures may be reasonable in low-risk patients.
+
+Conclusion
+Clinicians should consider infection in low-risk patients with new nodules. Larger studies are needed to define which patients benefit from a trial of antibiotics.
+
+References
+1. Gould M, et al. Evaluation of individuals with pulmonary nodules. Chest 2013.

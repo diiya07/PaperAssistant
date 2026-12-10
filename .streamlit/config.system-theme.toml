@@ -1,0 +1,41 @@
+# Follows the computer's light/dark setting (Blue & Cream).
+# Use it with:  cp .streamlit/config.system-theme.toml .streamlit/config.toml   (then restart the app)
+[theme]
+font = "sans serif"
+baseFontSize = 16
+
+[theme.light]
+primaryColor = "#3368A0"
+backgroundColor = "#F2EFE7"
+secondaryBackgroundColor = "#E4EEEA"
+textColor = "#17304A"
+borderColor = "#C8DFDB"
+
+[theme.light.sidebar]
+backgroundColor = "#C8DFDB"
+secondaryBackgroundColor = "#FFFFFF"
+
+[theme.dark]
+primaryColor = "#66A3BF"
+backgroundColor = "#0D1620"
+secondaryBackgroundColor = "#14222F"
+textColor = "#EDF7F1"
+borderColor = "#24392D"
+
+[theme.dark.sidebar]
+backgroundColor = "#101C16"
+secondaryBackgroundColor = "#16261E"
+
+[server]
+enableXsrfProtection = true
+enableCORS = true
+maxUploadSize = 10
+headless = true
+address = "localhost"
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,78 @@
+# Continuous integration. UNTESTED by the author (no access to GitHub Actions while writing it): read it once, push it to a
+# branch, and fix anything the first run complains about.
+# SECURITY: the actions below are pinned to version tags. For a stricter setup, pin each to a full commit SHA and let
+# Dependabot update them.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: unit tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Install Tesseract and a CJK font (Linux only, so the OCR and PDF font tests run)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr fonts-wqy-zenhei
+      - name: Run the unit tests
+        run: python -m pytest -q -rs
+
+  browser:
+    name: real-browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-e2e.txt
+      - name: Install Python packages and the browser
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt -r requirements-e2e.txt
+          python -m playwright install --with-deps chromium
+      - name: Run the real-browser tests
+        env:
+          RUN_E2E: "1"
+        run: python -m pytest tests/e2e -v -rs
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: tests/e2e/screenshots/
+          if-no-files-found: ignore

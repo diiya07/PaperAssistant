@@ -1,0 +1,37 @@
+Efficient Long-Context Summarization with Sparse Attention Transformers
+Aarav Shah
+Chloe Martin
+Ivan Petrov
+Example AI Laboratory
+arXiv:2403.01234v2 [cs.CL] 12 Mar 2024
+
+Abstract
+Transformers struggle with long documents because attention cost grows quadratically with input length. We propose SparseSum, a Transformer that combines local windows with a small set of global tokens. We evaluate on the arXiv dataset and the PubMed dataset and report a ROUGE-1 of 46.2 with three times lower memory use than a dense baseline.
+
+1 Introduction
+Summarising scientific articles requires reading inputs of many thousands of tokens. Dense attention models cannot process such inputs on a single GPU. This work addresses the problem of efficient long document summarisation. Our main contribution is a sparse attention pattern that preserves quality.
+
+2 Related Work
+Sparse attention patterns such as sliding windows and global tokens have been used in language modelling. Encoder decoder models such as BART and T5 are widely used for summarisation but were designed for short inputs.
+
+3 Method
+3.1 Sparse Attention
+Each token attends to a local window and to a fixed set of global tokens. The global tokens are selected using a learned scoring function.
+
+4 Experiments
+4.1 Datasets and Baselines
+We evaluate on the arXiv dataset and the PubMed dataset, which contain long scientific articles with abstracts as references. Baselines include a dense Transformer and a BART model with truncated input.
+4.2 Main Results
+SparseSum reaches a ROUGE-1 of 46.2 on the arXiv dataset and 45.1 on PubMed. The dense Transformer reaches ROUGE-1 of 44.0 on arXiv but needs three times more memory. ROUGE-L follows the same trend.
+
+5 Limitations
+We only evaluate on English scientific articles. The global token selection adds a small training overhead.
+
+6 Conclusion
+SparseSum makes long document summarisation practical on modest hardware. Future work will explore multilingual documents and longer inputs.
+
+References
+[1] M. Lewis et al. BART: Denoising sequence-to-sequence pre-training. ACL 2020.
+
+A Additional Results
+Table 4 reports ROUGE-2 scores for all models on both datasets.

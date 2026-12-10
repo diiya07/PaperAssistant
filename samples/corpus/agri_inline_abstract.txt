@@ -1,0 +1,29 @@
+Effect of Drying Temperature on the Antioxidant Content of Moringa Leaves
+Fatima Noor, Ibrahim Hassan, and Grace Mwangi
+Department of Food Science, Greenfield University
+Published 2020
+
+Abstract: Moringa leaves are rich in antioxidants, but drying can reduce their content. We dried leaves at 40, 60 and 80 degrees Celsius and measured total phenolic content. Drying at 60 degrees retained the most antioxidants (p < 0.05).
+
+1. INTRODUCTION
+Moringa is widely grown in tropical regions and its leaves are used as food and medicine. Fresh leaves spoil quickly, so drying is the most common preservation method. High temperatures can destroy sensitive compounds. This study investigates how drying temperature affects antioxidant retention.
+
+2. MATERIALS AND METHODS
+2.1. Sample collection
+Fresh leaves were collected from 30 trees in a single orchard and washed with distilled water.
+2.2. Drying and analysis
+Leaves were dried in a hot air oven at three temperatures. Total phenolic content was measured with the Folin-Ciocalteu method.
+2.3. Statistical analysis
+Results were analysed with one-way ANOVA and differences were considered significant at p < 0.05.
+
+3. RESULTS AND DISCUSSION
+Leaves dried at 60 degrees retained 18% more phenolic compounds than leaves dried at 80 degrees (p < 0.05). Drying at 40 degrees took too long and allowed some spoilage. These results agree with earlier reports on tropical leaves.
+
+4. CONCLUSIONS
+Drying at 60 degrees gives the best balance between antioxidant retention and drying time. Only one variety of moringa was tested, which limits generalisation.
+
+ACKNOWLEDGEMENTS
+The authors thank the university laboratory staff.
+
+REFERENCES
+[1] L. Fahey. Moringa oleifera: a review of the medical evidence. Trees for Life Journal, 2005.

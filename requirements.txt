@@ -1,0 +1,13 @@
+# Runtime dependencies. Each has a lower bound (features used) and an upper bound (the major version the
+# project was tested with), so a future breaking release cannot be installed by accident.
+# For exact, reproducible installs run:  bash scripts/make_lock.sh   (creates requirements.lock)
+# Docker and scripts/check.sh use requirements.lock automatically when it exists.
+streamlit>=1.48,<2.0
+python-dotenv>=1.0,<2.0
+pymupdf>=1.24,<2.0
+reportlab>=4.0,<6.0
+python-docx>=1.1,<2.0
+openpyxl>=3.1,<4.0
+scikit-learn>=1.4,<2.0
+numpy>=1.26,<3.0
+google-genai>=1.0,<2.0

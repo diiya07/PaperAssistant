@@ -1,0 +1,30 @@
+Photocatalytic Degradation of Methylene Blue Using Zinc Oxide Nanoparticles: Effect of pH and Catalyst Loading
+Sana Iqbal,a Pedro Alvarez,b and Ming Zhao a
+a School of Chemical Sciences, Lakeside University
+b Institute of Materials Research, Northern Polytechnic
+Received: 3 January 2019 / Accepted: 20 March 2019
+
+Abstract
+Dye pollution from textile effluents is a serious environmental problem. Zinc oxide nanoparticles were synthesised by a sol-gel method and used to degrade methylene blue under ultraviolet light. Degradation reached 96% within 90 minutes at pH 10 with a catalyst loading of 1.0 g/L.
+
+1. Introduction
+Textile industries discharge large volumes of coloured wastewater into rivers. Conventional treatment removes colour poorly and produces sludge. Photocatalysis with semiconductor nanoparticles can mineralise dyes completely. This work investigates how pH and catalyst loading affect the degradation of methylene blue.
+
+2. Experimental
+2.1 Synthesis of ZnO nanoparticles
+Zinc acetate was dissolved in ethanol and mixed with sodium hydroxide under stirring. The gel was dried and calcined at 450 degrees Celsius for two hours.
+2.2 Photocatalytic tests
+Solutions of methylene blue were irradiated with a mercury lamp and sampled every 15 minutes. Concentration was measured with a UV-visible spectrophotometer.
+
+3. Results and Discussion
+3.1 Effect of pH
+Degradation increased with pH and reached 96% at pH 10 after 90 minutes. At acidic pH the nanoparticle surface is positively charged and repels the cationic dye less effectively. Higher catalyst loading improved the rate up to 1.0 g/L, beyond which light scattering reduced efficiency.
+
+4. Summary
+Zinc oxide nanoparticles degraded methylene blue efficiently under ultraviolet light at alkaline pH. Only one dye was tested, so the results may not apply to other pollutants. Further work should test visible light and real wastewater.
+
+Acknowledgements
+The authors thank the central laboratory for instrument access.
+
+References
+[1] M. Hoffmann, S. Martin, W. Choi and D. Bahnemann. Environmental applications of semiconductor photocatalysis. Chem. Rev. 1995.

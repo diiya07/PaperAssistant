@@ -1,0 +1,21 @@
+Rapid Adaptation of Soil Microbes to Experimental Warming
+Elena Rossi, Kwame Mensah, Hye-jin Park and David Miller
+Max Hartmann Institute for Terrestrial Microbiology
+
+Soil microbes drive global carbon cycling, yet how quickly they adapt to warming is unknown. Here we show, using a 12-year field warming experiment, that microbial communities in heated plots evolved higher thermal tolerance within five years. Warming-adapted communities respired 18% less carbon per unit biomass, which weakens the predicted positive climate feedback.
+
+Introduction
+Warming accelerates microbial respiration and releases soil carbon to the atmosphere. Models usually assume that microbes respond identically over time. Evidence from laboratory studies suggests that communities can adapt, but long-term field tests are rare.
+
+Results
+Heated plots showed a 2.1 degree increase in thermal optimum compared with controls after five years. Respiration per unit biomass fell by 18% in warmed plots (P < 0.01). Genomic data revealed shifts towards taxa with heat-stable enzymes.
+
+Discussion
+Our results indicate that adaptation can partly offset warming-driven carbon loss. The experiment covers a single temperate forest, and tropical soils may respond differently. Longer records will be needed to test whether adaptation continues.
+
+Methods
+Field site and warming. Plots were warmed by 4 degrees Celsius using buried heating cables. Soil samples were collected annually from 2008 to 2020.
+Respiration assays. Respiration was measured at five temperatures in the laboratory.
+
+References
+1. Bradford, M. A. et al. Thermal adaptation of soil microbial respiration. Ecol. Lett. 2008.

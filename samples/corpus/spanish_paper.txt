@@ -1,0 +1,22 @@
+Impacto del Teletrabajo en la Productividad de las Pequeñas Empresas en México
+Laura Gómez y Carlos Ramírez
+Facultad de Economía, Universidad del Valle
+2021
+
+Resumen
+Este estudio analiza el efecto del teletrabajo en la productividad de las pequeñas empresas mexicanas. Se aplicó una encuesta a 230 empresas durante el año 2020. Los resultados muestran que las empresas con teletrabajo parcial aumentaron su productividad en un 12%.
+
+1. Introducción
+El teletrabajo creció de forma acelerada durante la pandemia. Las pequeñas empresas enfrentaron dificultades tecnológicas y organizativas. Este trabajo analiza si el teletrabajo mejoró la productividad en ese contexto.
+
+2. Metodología
+Se diseñó un cuestionario con preguntas sobre horas trabajadas, ventas y uso de tecnología. La muestra incluyó 230 empresas de cinco estados. Los datos se analizaron mediante regresión lineal.
+
+3. Resultados
+Las empresas con teletrabajo parcial reportaron un aumento promedio de productividad del 12%. Las empresas con teletrabajo total no mostraron diferencias significativas. El efecto fue mayor en empresas con acceso estable a internet.
+
+4. Conclusiones
+El teletrabajo parcial puede mejorar la productividad de las pequeñas empresas. El estudio tiene limitaciones porque la muestra es pequeña y se basa en respuestas voluntarias. Futuras investigaciones deberían incluir más regiones.
+
+Referencias
+[1] A. Bloom. Does working from home work? Quarterly Journal of Economics, 2015.

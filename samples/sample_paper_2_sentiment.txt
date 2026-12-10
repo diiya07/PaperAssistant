@@ -1,0 +1,45 @@
+Transformer-Based Sentiment Classification of Movie Reviews
+Meera Iyer and Karan Patel
+Department of Information Technology, Example Institute, India
+Published 2022
+
+Abstract
+Understanding opinions in online reviews is important for recommendation systems and market research. In this paper
+we propose a sentiment classifier based on a pre-trained BERT encoder fine-tuned on movie reviews. We evaluated the
+model on the IMDb dataset and compared it with an LSTM baseline. Our approach achieves an accuracy of 93.1% and
+outperforms the recurrent baseline by a clear margin.
+Keywords: sentiment analysis, transformers, text classification
+
+1. Introduction
+Millions of people write reviews about films every day, and companies want to understand these opinions automatically.
+Traditional bag-of-words methods ignore word order and struggle with sarcasm and negation.
+This paper addresses the problem of classifying the sentiment of long reviews with limited labelled data.
+Pre-trained language models have changed natural language processing by providing rich contextual representations.
+We describe our method, report experiments and discuss limitations.
+
+2. Methodology
+2.1 Dataset
+We used the IMDb dataset, which contains fifty thousand reviews labelled as positive or negative.
+Reviews were tokenised with the WordPiece vocabulary and truncated to 256 tokens.
+The data was split into training, validation and test portions of equal size across both classes.
+2.2 Model
+Our main model is a BERT encoder with a classification head trained for three epochs.
+We also train a bidirectional LSTM from scratch as a baseline for comparison.
+Training uses the AdamW optimiser with a learning rate of 0.00002 and a batch size of 32.
+
+3. Results
+The fine-tuned BERT model reaches an accuracy of 93.1% on the test set.
+The LSTM baseline reaches an accuracy of 87.5%, which shows the benefit of pre-training.
+The F1 score of the BERT model is 0.93, and recall is slightly higher than precision.
+Most errors come from reviews that mix positive and negative statements about different aspects.
+
+4. Limitations
+Our study is limited to English reviews, so the results may not transfer to other languages.
+We only evaluated a single dataset of movie reviews, which restricts how far the conclusions generalise.
+
+5. Conclusion and Future Work
+We presented a BERT-based classifier that reaches an accuracy of 93.1% on movie reviews.
+In future work we plan to test multilingual models and to study sarcasm detection in more detail.
+
+References
+[1] J. Devlin, M. Chang, K. Lee and K. Toutanova. BERT: pre-training of deep bidirectional transformers. NAACL, 2019.

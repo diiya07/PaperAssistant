@@ -1,0 +1,28 @@
+Joint Power Allocation and Beamforming for Cell-Free Massive MIMO Networks
+Aisha Rahman, Student Member, IEEE, and Peter Novak, Senior Member, IEEE
+Department of Electrical Engineering, Danube Technical University
+
+Abstract—Cell-free massive MIMO networks serve users with many distributed access points. This paper studies joint power allocation and beamforming to maximise the minimum user rate. We propose an iterative algorithm based on successive convex approximation and show that it converges in fewer than 20 iterations. Simulations show a 27% gain in minimum rate over equal power allocation.
+Index Terms—cell-free MIMO, beamforming, power allocation
+
+NOMENCLATURE
+M number of access points
+K number of users
+
+I. INTRODUCTION
+Cell-free networks remove cell boundaries and improve uniformity of service. Designing power and beamformers jointly is non-convex and hard to solve at scale. This paper addresses the problem of max-min fairness in cell-free systems.
+
+II. SYSTEM MODEL
+We consider M access points serving K single-antenna users over a flat fading channel. Channels are estimated using uplink pilots.
+
+III. PROBLEM FORMULATION
+The objective is to maximise the minimum signal-to-interference-plus-noise ratio subject to per-access-point power constraints.
+
+IV. SIMULATION RESULTS
+In a network with 64 access points and 16 users the proposed algorithm reaches a 27% higher minimum rate than equal power allocation. The algorithm converges in about 15 iterations.
+
+V. CONCLUSIONS
+We proposed an iterative algorithm for max-min fairness in cell-free networks. The analysis assumes perfect synchronisation among access points. Future work will consider imperfect channel estimation.
+
+REFERENCES
+[1] H. Ngo et al., "Cell-free massive MIMO versus small cells," IEEE Trans. Wireless Commun., 2017.

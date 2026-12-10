@@ -1,0 +1,41 @@
+Effect of Early Mobilisation on Recovery After Hip Surgery: A Randomised Controlled Trial
+Ahmed Khan, Sarah Collins and Daniel Moreau
+Division of Orthopaedics, St. Mary's Hospital, London
+Received 14 March 2022; accepted 2 August 2022
+
+ABSTRACT
+Background: Delayed mobilisation after hip surgery is associated with complications and longer hospital stays.
+Methods: We randomised 1,240 patients undergoing hip surgery to early mobilisation within 12 hours or standard care.
+Results: Early mobilisation reduced hospital stay by 2.1 days (95% CI 1.6 to 2.6; p < 0.001). The hazard ratio for complications was 0.72.
+Conclusions: Early mobilisation is safe and shortens recovery.
+Keywords: hip surgery, mobilisation, randomised trial
+
+1. Introduction
+Hip fractures are common in older adults and often require surgery. Prolonged bed rest increases the risk of pneumonia and blood clots. Guidelines recommend early mobilisation but evidence from randomised trials is limited. This trial investigates whether mobilisation within 12 hours improves recovery.
+
+2. Methods
+2.1 Participants
+We recruited adults aged 65 or older at three hospitals between 2019 and 2021. Patients with severe dementia were excluded.
+2.2 Outcomes
+The primary outcome was length of hospital stay. Secondary outcomes were complications within 30 days.
+2.3 Statistical analysis
+Differences were tested with a t-test and Cox regression. A p-value below 0.05 was considered significant.
+
+3. Results
+Of 1,240 randomised patients, 1,198 completed follow-up. Mean hospital stay was 7.4 days in the early group and 9.5 days in the control group (p < 0.001). The hazard ratio for complications was 0.72 (95% CI 0.61 to 0.85). No serious adverse events were linked to mobilisation.
+
+4. Discussion
+Our findings support earlier observational studies. The benefit was largest in patients under 80.
+4.1 Limitations
+The trial was not blinded and took place in urban hospitals only. Long-term outcomes beyond 30 days were not measured.
+
+5. Conclusions
+Early mobilisation after hip surgery shortened hospital stay and reduced complications. Future trials should include rural hospitals and longer follow-up.
+
+Funding
+This study was funded by a national health research grant.
+Conflicts of interest
+None declared.
+
+References
+1. Smith J, et al. Mobilisation after fracture surgery. BMJ 2018.

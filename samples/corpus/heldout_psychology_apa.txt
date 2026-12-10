@@ -1,0 +1,27 @@
+Mindfulness Training Reduces Test Anxiety in Undergraduate Students
+Priya Nair, Jacob Stein, & Olivia Brown
+Department of Psychology, Hawthorn University
+
+Abstract
+Test anxiety harms academic performance. In this experiment, 96 undergraduate students were randomly assigned to a mindfulness training group or a waitlist control group. Anxiety was lower in the mindfulness group after training, t(94) = 3.12, p = .002.
+
+Introduction
+Many students experience intense anxiety before examinations. Anxiety consumes working memory and lowers scores. Mindfulness practices may help students notice worry without reacting to it. We tested whether a short mindfulness course reduces test anxiety.
+
+Method
+Participants
+Ninety-six undergraduate students (N = 96) were recruited from introductory courses and received course credit.
+Procedure
+Students were randomly assigned to eight weekly mindfulness sessions or to a waitlist. Anxiety was measured before and after the course with a standard questionnaire.
+
+Results
+Students in the mindfulness group reported significantly lower anxiety than controls after training, t(94) = 3.12, p = .002. The groups did not differ before training.
+
+General Discussion
+The findings suggest that brief mindfulness training can reduce test anxiety. The effect was moderate and consistent across courses.
+
+Limitations
+Participants were volunteers from a single university and anxiety was self-reported. The study did not measure examination grades.
+
+References
+Kabat-Zinn, J. (1990). Full catastrophe living. Delta.

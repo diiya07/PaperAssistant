@@ -1,0 +1,5 @@
+# Development and release tools (not needed to run the app, not installed in Docker).
+-r requirements.txt
+pytest>=8.0,<10.0
+pypdf>=4.0,<7.0
+pip-audit>=2.7,<3.0
