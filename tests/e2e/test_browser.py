@@ -19,7 +19,7 @@ SAMPLE_2 = ROOT / "samples" / "sample_paper_3_vgg.txt"
 
 def load_samples(page):
     page.locator('input[type="file"]').first.set_input_files([str(SAMPLE_1), str(SAMPLE_2)])
-    page.wait_for_selector('button[role="tab"]')
+    page.wait_for_selector('[role="tab"]')
 
 
 def select_first_paper(page):
@@ -42,14 +42,14 @@ def open_tab(page, name):
 
 def test_page_loads_with_the_welcome_screen_and_no_errors(page):
     page.wait_for_selector("text=Paper")
-    assert page.locator('button[role="tab"]').count() == 0                # nothing analysed yet
+    assert page.locator('[role="tab"]').count() == 0                # nothing analysed yet
     no_exception(page)
     assert not page.dialogs
 
 
 def test_samples_render_every_tab_without_an_exception(page):
     load_samples(page)
-    names = [t.strip() for t in page.locator('button[role="tab"]').all_inner_texts()]
+    names = [t.strip() for t in page.locator('[role="tab"]').all_inner_texts()]
     assert len(names) == 6 and all(any(want in n for n in names) for want in TABS), names
     for tab in TABS:
         open_tab(page, tab)
@@ -58,7 +58,7 @@ def test_samples_render_every_tab_without_an_exception(page):
 def test_summary_card_and_comparison_table_are_shown_with_real_downloads(page):
     load_samples(page)
     select_first_paper(page)
-    page.get_by_text("At a glance").wait_for()
+    page.get_by_text("At a glance", exact=True).wait_for()
     with page.expect_download() as d:
         page.get_by_role("button", name="Download paper card (PDF)").click()
     assert pathlib.Path(d.value.path()).read_bytes().startswith(b"%PDF")
@@ -112,7 +112,7 @@ def test_hostile_upload_cannot_run_script_or_inject_elements(page, tmp_path):
     f = tmp_path / "evil.txt"
     f.write_text(body, encoding="utf-8")
     page.locator('input[type="file"]').first.set_input_files(str(f))
-    page.wait_for_selector('button[role="tab"]')
+    page.wait_for_selector('[role="tab"]')
     for tab in TABS:
         open_tab(page, tab)
     assert page.locator('img[src="x"]').count() == 0, "an injected <img> element reached the page"
