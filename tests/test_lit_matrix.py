@@ -26,7 +26,7 @@ def _evil():
 def test_rows_and_columns():
     m = build_matrix([A, B])
     assert m.columns[:2] == ["Paper", "File"] and len(m.rows) == 2 and all(len(r) == len(m.columns) for r in m.rows)
-    assert m.rows[0][:2] == ["P1", "a.txt"] and m.rows[1][:2] == ["P2", "b.txt"]
+    assert m.rows[0][:2] == ["a", "a.txt"] and m.rows[1][:2] == ["b", "b.txt"]
     row = dict(zip(m.columns, m.rows[0]))
     assert "PlantVillage" in row["Datasets"] and row["Year"] == "2023" and "accuracy" in row["Metrics"].lower()
     assert build_matrix([]).rows == [] and build_matrix([]).columns == COLUMNS
@@ -106,8 +106,8 @@ def test_ui_matrix_and_downloads_in_the_compare_tab():
     with installed() as st:
         st.uploads = [FakeUpload("a.txt", SAMPLE.encode()), FakeUpload("b.txt", PAPER_B.encode())]
         assert run_app(ROOT, st) is None
-        assert any("Literature matrix" in t for _, t in st.texts())
+        assert any("Paper comparison table" in t for _, t in st.texts())
         frames = [a[0] for a, k in st.called("dataframe") if a and isinstance(a[0], list) and a[0] and "Datasets" in a[0][0]]
         assert frames and len(frames[0]) == 2
         d = {a[0]: k["data"] for a, k in st.called("download_button")}
-        assert d["Matrix (Excel)"][:2] == b"PK" and d["Matrix (CSV)"].startswith("Paper,File,Year")
+        assert d["Comparison table (PDF)"][:4] == b"%PDF"

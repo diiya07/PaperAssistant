@@ -30,8 +30,9 @@ def test_paper_report_contents():
 
 
 def test_comparison_report_contents():
-    t = _text(build_comparison_report(compare_papers([A, C])))
-    assert "Paper comparison" in t and "P1" in t and "P2" in t and "head-to-head" in t
+    c = compare_papers([A, C])
+    t = _text(build_comparison_report(c))
+    assert "Paper comparison" in t and c.labels[0] in t and c.labels[1] in t and "head-to-head" in t
 
 
 def test_markup_injection_is_neutralised():

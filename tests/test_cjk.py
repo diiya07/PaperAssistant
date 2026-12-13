@@ -14,8 +14,6 @@ from core.export_docx import build_paper_docx
 from core.pipeline import analyze_document
 from core.preprocess import clean_text, split_sentences as general_split, tokenize
 from core.reading import build_reading_view
-from core.search import search_paper
-from core.session_io import dumps, loads
 from core.validators import ValidationError, decode_text, validate_upload
 from tests.sample_paper import SAMPLE
 from tests.ui_stub import FakeUpload, installed, run_app
@@ -198,14 +196,6 @@ def test_chinese_and_japanese_papers_are_analysed_end_to_end():
             assert view.summary_found == view.summary_sentences > 0 and view.marked > 0
 
 
-def test_cjk_analysis_survives_save_and_load_and_search_finds_chinese_words():
-    with modules(jieba=None, fugashi=None):
-        a = _analyse(ZH)
-        assert loads(dumps([a]))[0] == a
-        hits = search_paper(a.text, "\u5377\u79ef\u795e\u7ecf\u7f51\u7edc")
-        assert hits and any("\u5377\u79ef\u795e\u7ecf\u7f51\u7edc" in "".join(h.parts[i][0] for i in range(len(h.parts))) for h in hits)
-
-
 def test_markdown_and_word_reports_contain_cjk_text():
     with modules(jieba=None, fugashi=None):
         a = _analyse(ZH)
@@ -295,6 +285,6 @@ def test_ui_shows_the_cjk_note_and_hides_the_english_only_readability_score():
             assert run_app(ROOT, st) is None
             infos = " ".join(a[0] for a, _ in st.called("info")).replace("\\", "")
             assert "Chinese text detected" in infos and "pip install jieba" in infos
-            readability = [a for a, k in st.called("metric") if a[0] == "Readability"]
-            assert readability and readability[0][1] == "n/a"
-            assert len(st.called("tabs")[0][0][0]) == 8
+            metrics = {a[0]: a[1] for a, k in st.called("metric")}
+            assert "Estimated reading time" in metrics and "Readability" not in metrics
+            assert len(st.called("tabs")[0][0][0]) == 6

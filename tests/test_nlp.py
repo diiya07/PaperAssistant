@@ -71,10 +71,11 @@ def test_gaps():
 
 
 def test_escape_markdown_neutralises_markup():
-    nasty = "![x](http://evil.example/p.png) [a](javascript:1) $$x$$ :red[hi] <script>alert(1)</script>"
+    nasty = "![x](http://evil.example/p.png) www.evil.example u@evil.example [a](javascript:1) $$x$$ :red[hi] <script>alert(1)</script>"
     out = escape_markdown(nasty)
     assert not re.search(r"(?<!\\)[\[\]()<>$:]", out)
-    assert re.sub(r"\\(.)", r"\1", out) == nasty
+    assert "http://" not in out and "www\\." not in out
+    assert re.sub(r"\\(.)", r"\1", out).replace("\u200b", "") == nasty
 
 
 def test_tiny_and_odd_inputs_do_not_crash():

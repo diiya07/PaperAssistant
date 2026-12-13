@@ -3,14 +3,21 @@
 Checks: no exceptions, exports build, hostile paper text reaches Streamlit only in escaped form. It cannot check how
 the page looks or behaves in a browser.
 """
-import sys, pathlib, re
+import os
+import pathlib
+import re
+import sys
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
 from core import qa
-from core.security import RateLimiter
 from core.config import LIMITS
-from tests.ui_stub import FakeStreamlit, FakeUpload, installed, run_app
+from core.security import RateLimiter
+from core.validators import validate_upload
 from tests.sample_paper import SAMPLE
+from tests.sample_papers import PAPER_C
+from tests.ui_stub import FakeUpload, installed, run_app
 
 EVIL = '<img src=x onerror=alert(1)> **bold** [click](http://evil.example/p) ![i](http://evil.example/t.png) $$x$$'
 HOSTILE = (f"{EVIL}\n{EVIL}, Ada Lovelace\nAbstract\n"
@@ -33,42 +40,45 @@ def _downloads(st):
 def test_welcome_screen_without_papers_stops_cleanly():
     with installed() as st:
         assert run_app(ROOT, st) == "stop"
-        assert any("Citations in APA, MLA, IEEE" in str(a) for a, _ in st.called("markdown"))
+        html = " ".join(str(a) for a, _ in st.called("markdown"))
+        assert "Research Insights" in html and "PDF Reports" in html
 
 
-def test_sample_papers_render_every_tab_and_build_every_download():
+def test_papers_render_every_tab_and_build_pdf_downloads():
+    sha_a = validate_upload("a.txt", SAMPLE.encode()).sha256
     with installed() as st:
-        st.session_state.want_samples = True
+        st.uploads = [FakeUpload("a.txt", SAMPLE.encode()), FakeUpload("c.txt", PAPER_C.encode())]
         assert run_app(ROOT, st) is None
-        d = _downloads(st)
-        assert {"Report (PDF)", "Report (Word)", "Report (Markdown)", "Download citation", "Comparison (PDF)",
-                "Comparison (Word)", "Comparison (CSV)"} <= set(d)
-        assert d["Report (PDF)"][:4] == b"%PDF" and d["Report (Word)"][:2] == b"PK" and "Summary (about 250" in d["Report (Markdown)"]
-        texts = " ".join(t for _, t in st.texts())
-        for needle in ("Contributions stated by the authors", "Quality checklist", "Where the words are", "Cite this paper"):
-            assert needle in texts, needle
+        d_all = _downloads(st)
+        assert {"All summaries (PDF)", "Full comparison (PDF)", "Comparison table (PDF)"} <= set(d_all)
+        assert all(d_all[k][:4] == b"%PDF" for k in ("All summaries (PDF)", "Full comparison (PDF)", "Comparison table (PDF)"))
         tabs = st.called("tabs")[0][0][0]
-        assert len(tabs) == 8
+        assert len(tabs) == 6
 
-
-def test_custom_length_and_citation_style_reach_the_exports():
     with installed() as st:
-        st.session_state.want_samples = True
+        st.uploads = [FakeUpload("a.txt", SAMPLE.encode()), FakeUpload("c.txt", PAPER_C.encode())]
+        st.session_state.workspace_paper_sel = sha_a
+        assert run_app(ROOT, st) is None
+        d_one = _downloads(st)
+        assert {"Download summary (PDF)", "Download paper card (PDF)", "Download insights (PDF)"} <= set(d_one)
+        assert all(d_one[k][:4] == b"%PDF" for k in ("Download summary (PDF)", "Download paper card (PDF)", "Download insights (PDF)"))
+        texts = " ".join(t for _, t in st.texts())
+        for needle in ("Contributions stated by the authors", "Quality checklist", "Study profile", "Paper structure"):
+            assert needle in texts, needle
+
+
+def test_custom_length_and_download_pack_build_pdfs():
+    with installed() as st:
+        st.uploads = [FakeUpload("a.txt", SAMPLE.encode())]
         st.session_state.summary_len = "Custom"
         st.session_state.summary_custom_words = 120
-        st.session_state.cite_style = "IEEE"
+        st.session_state.show_download_pack = True
+        st.session_state.pack_content = ["Full summary", "Research insights"]
+        st.clicked.add("Create PDF")
         assert run_app(ROOT, st) is None
         d = _downloads(st)
-        assert "Summary (about 120 words)" in d["Report (Markdown)"] and "Citation (IEEE" in d["Report (Markdown)"]
-        assert d["Download citation"].startswith("A. ") or " et al." in d["Download citation"] or '"' in d["Download citation"]
-        ext = [k.get("file_name") for a, k in st.called("download_button") if a[0] == "Download citation"][0]
-        assert ext.endswith("_citation.txt")
-    with installed() as st:
-        st.session_state.want_samples = True
-        st.session_state.cite_style = "RIS"
-        run_app(ROOT, st)
-        assert _downloads(st)["Download citation"].startswith("TY  - GEN")
-        assert [k["file_name"] for a, k in st.called("download_button") if a[0] == "Download citation"][0].endswith(".ris")
+        assert d["Download summary (PDF)"][:4] == b"%PDF"
+        assert d["Download PDF"][:4] == b"%PDF"
 
 
 def test_hostile_paper_text_is_escaped_everywhere_it_is_shown():
@@ -80,12 +90,12 @@ def test_hostile_paper_text_is_escaped_everywhere_it_is_shown():
         bad = [(m, t[:80]) for m, t in shown if _unescaped_markup(t)]
         assert not bad, bad
         assert not [1 for n, a, k in st.calls if k.get("unsafe_allow_html") and "evil" in str(a)]
-        assert _downloads(st)["Report (PDF)"][:4] == b"%PDF" and _downloads(st)["Report (Word)"][:2] == b"PK"
+        d = _downloads(st)
+        assert d["Download summary (PDF)"][:4] == b"%PDF" and d["Download paper card (PDF)"][:4] == b"%PDF"
 
 
-def test_ask_tab_with_a_fake_model_shows_sections_and_offers_history_download():
+def test_ask_tab_with_a_fake_model_shows_sections_and_answer_check():
     saved_gen, saved_lim = qa.gemini_generate, qa._global_limiter
-    import os
     old_key = os.environ.get("GEMINI_API_KEY")
     os.environ["GEMINI_API_KEY"] = "test-key-not-real"
     qa.gemini_generate = lambda system, prompt: "ResNet-50 reached 96.4% accuracy [1]."
@@ -99,10 +109,9 @@ def test_ask_tab_with_a_fake_model_shows_sections_and_offers_history_download():
             assert run_app(ROOT, st) is None
             hist = list(st.session_state.qa_history.values())[0]
             assert len(hist) == 1 and hist[0].sources and all(s.section for s in hist[0].sources)
-            md = _downloads(st)["Download Q&A history (Markdown)"]
-            assert "What accuracy did ResNet-50 achieve?" in md and "Excerpt 1" in md
-            texts = " ".join(t for _, t in st.texts())
-            assert "Excerpt 1 \u2022" in texts.replace("\\", "") and "cited this excerpt" in texts
+            texts = " ".join(t for _, t in st.texts()).replace("\\", "")
+            assert "Excerpt 1 \u2022" in texts and "cited this excerpt" in texts
+            assert "Answer check:" in texts
     finally:
         qa.gemini_generate, qa._global_limiter = saved_gen, saved_lim
         if old_key is None:
@@ -112,7 +121,6 @@ def test_ask_tab_with_a_fake_model_shows_sections_and_offers_history_download():
 
 
 def test_ask_tab_without_consent_does_not_call_the_model():
-    import os
     old = os.environ.get("GEMINI_API_KEY")
     os.environ["GEMINI_API_KEY"] = "test-key-not-real"
     saved = qa.gemini_generate

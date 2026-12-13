@@ -115,6 +115,9 @@ class FakeStreamlit(types.ModuleType):
 
     def multiselect(self, label, options, default=None, **kw):
         self._rec("multiselect", (label, options), kw)
+        key = kw.get("key")
+        if key in self.session_state:
+            return list(self.session_state[key])
         return list(default or [])
 
     def slider(self, label, min_value=0, max_value=100, value=None, **kw):

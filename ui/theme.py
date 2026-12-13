@@ -867,7 +867,7 @@ input::placeholder, textarea::placeholder { color: var(--pa-muted) !important; o
 /* cards grow with their content (the old equal-height rules clipped text once the type got bigger) */
 .st-key-sections-page, .st-key-insights-page { max-width: none; }
 .st-key-sections-page .st-key-sections-quality, .st-key-sections-page .st-key-sections-key-info, .st-key-sections-page .st-key-sections-findings,
-.st-key-sections-page [data-testid="stVerticalBlockBorderWrapper"], .st-key-insights-page [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-sections-page [data-testid="stVerticalBlockBorderWrapper"], .st-key-insights-page [data-testid="stVerticalBlockBorderWrapper"] {
   height: auto !important; overflow: visible !important;
 }
 .st-key-insights-page [data-testid="stMetric"] { min-height: 120px; }

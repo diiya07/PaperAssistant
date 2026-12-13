@@ -73,9 +73,9 @@ def _ui(upload=SAMPLE):
 def test_ui_shows_the_card_with_downloads():
     st = _ui()
     texts = " ".join(t for _, t in st.texts())
-    assert "At a glance" in texts and "**Problem**" in texts and "Nothing is written by a model" in texts
+    assert "At a glance" in texts and "**Problem**" in texts
     d = {a[0]: k["data"] for a, k in st.called("download_button")}
-    assert d["Card (Markdown)"].startswith("# ") and d["Card (Word)"][:2] == b"PK"
+    assert d["Download paper card (PDF)"][:4] == b"%PDF"
 
 
 def test_ui_card_text_from_a_hostile_paper_is_escaped():

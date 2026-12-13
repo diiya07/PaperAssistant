@@ -1,8 +1,6 @@
 """Seven citation styles, name handling, and hostile text."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import core.cite as old_api
-from core import citations
 from core.citations import (STYLES, apa, bibtex, chicago, citation_file, format_citation, harvard, ieee, mla,
                             normalize_style, ris, with_overrides)
 from core.key_info import KeyInfo
@@ -23,12 +21,10 @@ def test_every_style_for_a_three_author_paper():
     assert r[0] == "TY  - GEN" and "AU  - Sharma, Anita" in r and "PY  - 2023" in r and r[-1].startswith("ER  -")
 
 
-def test_style_list_matches_formatters_and_old_api_still_works():
+def test_style_list_matches_formatters():
     assert STYLES == ("APA", "MLA", "IEEE", "Harvard", "Chicago", "BibTeX", "RIS")
     for s in STYLES:
         assert format_citation(KI, "f.pdf", s)
-    assert old_api.apa is citations.apa and old_api.bibtex is citations.bibtex
-    assert old_api.with_overrides is citations.with_overrides and old_api.MAX_AUTHORS == citations.MAX_AUTHORS
 
 
 def test_apa_and_bibtex_unchanged_for_ordinary_names():

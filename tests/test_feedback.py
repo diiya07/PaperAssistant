@@ -97,18 +97,15 @@ def test_ui_thumbs_appear_under_the_summary_and_a_click_is_recorded():
     st = _run(lambda st: st.clicked.add(f"fb_sum_{sha}_250_up"))
     log = st.session_state.feedback
     assert log.current("summary", sha, "summary:250") == "up"
-    # Real Streamlit runs button callbacks before the script, so the next run (or the same one) offers the download.
     st.clicked.clear()
     st.calls.clear()
     with installed(st):
         assert run_app(ROOT, st) is None
-    assert [1 for a, k in st.called("download_button") if a[0] == "Download feedback (CSV)"]
+    assert any("Thanks, glad it helped" in t for _, t in st.texts())
 
 
-def test_ui_feedback_download_appears_only_after_a_rating_and_matches_the_log():
+def test_ui_feedback_negative_rating_updates_message_and_log():
     sha = validate_upload("p.txt", SAMPLE.encode()).sha256
-    st = _run()
-    assert not [1 for a, k in st.called("download_button") if a[0] == "Download feedback (CSV)"]
     from core.feedback import FeedbackLog
 
     def rated(st):
@@ -116,9 +113,8 @@ def test_ui_feedback_download_appears_only_after_a_rating_and_matches_the_log():
         log.record("summary", sha, "p.txt", "summary:250", "down")
         st.session_state.feedback = log
     st = _run(rated)
-    data = [k["data"] for a, k in st.called("download_button") if a[0] == "Download feedback (CSV)"][0]
-    assert data.splitlines()[0] == ",".join(HEADER) and "summary:250,down" in data
-    assert any("0 helpful, 1 not helpful" in a[0].replace("\\", "") for a, _ in st.called("caption"))
+    assert st.session_state.feedback.counts() == {"up": 0, "down": 1}
+    assert any("Thanks, noted" in t for _, t in st.texts())
 
 
 def test_ui_the_selected_rating_is_highlighted():

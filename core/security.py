@@ -131,6 +131,9 @@ def safe_filename(name: str, default: str = "paper") -> str:
 
 # ---------------------------------------------------------------- output safety
 _ASCII_PUNCT = re.compile(r"([!-/:-@\[-`{-~])")
+# GFM autolink literals match on AST text nodes *after* CommonMark strips backslashes,
+# so a zero-width space is needed to keep bare URLs/emails unclickable in Streamlit.
+_AUTOLINK = re.compile(r"(?i)(https?(?=://)|www(?=\.)|(?:mailto|xmpp)(?=:)|@)")
 
 
 def escape_markdown(text: str, strip: bool = True) -> str:
@@ -138,12 +141,14 @@ def escape_markdown(text: str, strip: bool = True) -> str:
 
     Streamlit renders Markdown, which can load remote images (![](http://...)),
     create links, LaTeX ($..$), emoji shortcodes and :color[...] directives.
-    Backslash-escaping every ASCII punctuation mark disables all of it.
+    Backslash-escaping every ASCII punctuation mark disables markup, and inserting
+    a zero-width space inside URL/email triggers blocks GFM autolinks.
     """
     text = strip_control_chars(text or "")
     text = re.sub(r"\s*\n\s*", " ", text)
     if strip:
         text = text.strip()
+    text = _AUTOLINK.sub("\\1\u200b", text)
     return _ASCII_PUNCT.sub(r"\\\1", text)
 
 

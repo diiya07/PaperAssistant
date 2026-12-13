@@ -76,32 +76,27 @@ def test_pipeline_and_exports_carry_the_hints():
     a = analyze_document(validate_upload("p.txt", SAMPLE.encode()))
     assert a.gap_hints and all(isinstance(h, GapHint) for h in a.gap_hints)
     md = build_paper_markdown(a, 250)
-    assert "## Possible gaps to check (rule-based)" in md and a.gap_hints[0].text.split(".")[0][:20] in md
+    assert "Possible gaps to check" not in md and "## Research gaps" in md
     assert build_paper_report(a, 250)[:4] == b"%PDF" and build_paper_docx(a, 250)[:2] == b"PK"
-    evil = replace(a, gap_hints=[GapHint("x", "![i](http://e/x.png) <b>t</b>", "`code` [l](javascript:x)")])
-    md2 = build_paper_markdown(evil, 250)
-    assert "![i]" not in md2 and "<b>" not in md2 and "`code`" not in md2
-    none = replace(a, gap_hints=[])
-    assert "Possible gaps to check" not in build_paper_markdown(none, 250)
 
 
-def test_gaps_tab_shows_stated_and_hints_and_escapes_paper_values():
+def test_gaps_tab_shows_stated_and_escapes_paper_values():
     text = SAMPLE.replace("PlantVillage", "<img src=x onerror=alert(1)>")
     with installed() as st:
         st.uploads = [FakeUpload("p.txt", text.encode())]
         assert run_app(ROOT, st) is None
         texts = [t for _, t in st.texts()]
     joined = " ".join(texts)
-    assert "Possible gaps to check" in joined and "Stated limitations" in joined
+    assert "Stated limitations" in joined and "Future work" in joined and "Possible gaps to check" not in joined
     import re
     assert not [t for t in texts if re.search(r"(?<!\\)<img", t)]
 
 
-def test_gaps_tab_with_no_stated_gaps_shows_hints_for_experiments_and_a_clear_message_for_essays():
+def test_gaps_tab_with_no_stated_gaps_shows_a_clear_message():
     essay = "Abstract\n" + "This essay discusses the history of farming and village culture in several regions of the world. " * 12
-    for text, expected in (("Abstract\n" + FILL * 6, "No significance test"), (essay, "No hints for this paper")):
+    for text in ("Abstract\n" + FILL * 6, essay):
         with installed() as st:
             st.uploads = [FakeUpload("p.txt", text.encode())]
             assert run_app(ROOT, st) is None
-            joined = " ".join(t for _, t in st.texts())
-        assert "Possible gaps to check" in joined and "No limitations or future-work statements" in joined and expected in joined
+            infos = " ".join(a[0] for a, _ in st.called("info"))
+        assert "No limitations or future-work statements were found" in infos

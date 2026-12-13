@@ -1,15 +1,14 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import csv, io, re, time
+import csv, io, re
 from dataclasses import replace
 import pytest
-from core.cite import apa, bibtex
+from core.citations import apa, bibtex
 from core.compare import compare_papers
 from core.export import build_comparison_csv, build_paper_markdown, csv_safe
 from core.insights import abbreviations, keywords, reading_ease
 from core.key_info import KeyInfo
 from core.pipeline import analyze_document
-from core.search import MAX_RESULTS, search_paper
 from core.security import md_highlight, md_safe
 from core.validators import validate_upload
 from tests.sample_paper import SAMPLE
@@ -68,23 +67,7 @@ def test_bibtex_cannot_be_broken_out_of():
     assert b.count("@article") == 1 and "`" not in b and "\n}" in b
 
 
-# ---------------------------------------------------------------- search
-def test_search_finds_and_highlights():
-    hits = search_paper(A.text, "accuracy ResNet-50")
-    assert hits and all(any(m for _, m in h.parts) for h in hits)
-    assert any(h.section == "Results" for h in hits)
-    flat = "".join(t for t, _ in hits[0].parts)
-    assert "accuracy" in flat.lower() and "resnet" in flat.lower()
-
-
-def test_search_limits_and_edge_cases():
-    assert search_paper(A.text, "") == [] and search_paper(A.text, "   ") == []
-    assert search_paper(A.text, "zzzzqqqq") == []
-    many = "\n".join(f"Sentence number {i} mentions plant disease in some detail here today." for i in range(200))
-    assert len(search_paper(many, "plant disease")) <= MAX_RESULTS
-    t = time.time(); search_paper(SAMPLE * 50, "a" * 500 + " " + "b " * 50); assert time.time() - t < 3
-
-
+# ---------------------------------------------------------------- markdown highlight safety
 def test_highlight_markdown_is_safe():
     parts = [("![x](http://evil/p.png) ", False), ("plant", True), (" $$x$$ :red[hi] <b>", False)]
     md = md_highlight(parts)
@@ -97,10 +80,9 @@ def test_markdown_export_has_no_live_markup():
     evil = '![x](http://evil/p.png) <script>alert(1)</script> [click](javascript:1)'
     a = replace(A, key_info=replace(A.key_info, title=evil, findings=[evil], datasets=[evil], problem=evil))
     md = build_paper_markdown(a, 250)
-    assert md.startswith("# ") and "## Citation" in md and "## Insights" in md
-    body = md.split("## Citation")[0]               # the citation block is code-fenced and backtick-free
-    assert not re.search(r"(?<!\\)[\[\]<>]", body.replace("\n- ", "\n")), "unescaped [ ] < > found"
-    assert "\\[click\\]" in body and "\\<script\\>" in body and "\\!\\[x\\]" in body
+    assert md.startswith("# ") and "## Insights" in md
+    assert not re.search(r"(?<!\\)[\[\]<>]", md.replace("\n- ", "\n")), "unescaped [ ] < > found"
+    assert "\\[click\\]" in md and "\\<script\\>" in md and "\\!\\[x\\]" in md
 
 
 def test_csv_blocks_formula_injection():
